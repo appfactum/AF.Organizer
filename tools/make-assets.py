@@ -8,8 +8,6 @@ Erzeugt das Grafik-Set des Organizers aus SVG-Mastern:
     header/     Banner 1200x300 und 2400x600
     hero/       Hero 1920x1080 und 3840x2160, Seitenbild 400x1000 / 600x1500
     setup/      InnoSetup-Bilder (BMP) für 100 %, 125 %, 150 %, 175 %, 200 %
-    msix/       Kachel-/Taskleistenbilder für das MSIX-Paket (scale-*, targetsize-*)
-    store/      Bilder für den Store-Eintrag (Logo 1:1, Poster 2:3, Hero 16:9)
   src/Organizer/Assets/
     Organizer.ico, about-side.png / about-side-en.png (600x1500 für den Info-Dialog, deutsch/englisch), logo-256.png
 
@@ -130,7 +128,7 @@ def icon_svg(simple=False):
 def side_svg(w=400, h=1000, lang="de"):
     """Hochformat-Grafik für Info-Dialog und Setup-Assistent (lang: "de" oder "en")."""
     cx = w / 2
-    # Bei gedrungeneren Formaten (z. B. Store-Poster 2:3) alles etwas kleiner setzen
+    # Bei gedrungeneren Formaten (z. B. Setup-Assistent) alles etwas kleiner setzen
     scale = min(w / 400 * 1.12, h * 0.42 / 256)
     bx = cx - 128 * scale
     by = h * (0.11 if h / w >= 2.2 else 0.08)
@@ -271,61 +269,6 @@ def save_bmp(img, *path, background=(255, 255, 255)):
     return full
 
 
-# ------------------------------------------------------------------ MSIX / Microsoft Store
-
-SCALES = (100, 125, 150, 200, 400)
-
-
-def icon_on_canvas(masters, cw, ch, fraction):
-    """Symbol mittig auf transparenter Fläche; fraction = Anteil der kürzeren Seite."""
-    s = max(8, round(min(cw, ch) * fraction))
-    canvas = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
-    icon = render(masters["icon-small.svg"] if s <= 32 else masters["icon.svg"], s, s)
-    canvas.paste(icon, ((cw - s) // 2, (ch - s) // 2), icon)
-    return canvas
-
-
-def make_msix_images(masters):
-    """
-    Bilder für das MSIX-Paket mit Skalierungs- und Zielgrößen-Varianten
-    (werden über resources.pri aufgelöst, siehe Organizer.csproj → Target _PackMsix).
-    """
-    out = os.path.join(ASSETS, "msix")
-    os.makedirs(out, exist_ok=True)
-    for f in os.listdir(out):
-        os.remove(os.path.join(out, f))
-
-    def scaled(name, base_w, base_h, fraction):
-        for sc in SCALES:
-            w, h = round(base_w * sc / 100), round(base_h * sc / 100)
-            save_png(icon_on_canvas(masters, w, h, fraction), out, f"{name}.scale-{sc}.png")
-
-    scaled("StoreLogo", 50, 50, 1.0)
-    scaled("Square44x44Logo", 44, 44, 1.0)
-    scaled("Square150x150Logo", 150, 150, 0.62)
-    scaled("Wide310x150Logo", 310, 150, 0.62)
-    scaled("SmallTile", 71, 71, 0.70)
-    scaled("LargeTile", 310, 310, 0.55)
-
-    # Taskleiste, Startmenü, Explorer: Zielgrößen ohne Hintergrundplatte
-    for size in (16, 20, 24, 30, 32, 36, 40, 48, 60, 64, 72, 80, 96, 256):
-        img = icon_on_canvas(masters, size, size, 1.0)
-        save_png(img, out, f"Square44x44Logo.targetsize-{size}.png")
-        save_png(img, out, f"Square44x44Logo.targetsize-{size}_altform-unplated.png")
-        save_png(img, out, f"Square44x44Logo.targetsize-{size}_altform-lightunplated.png")
-
-
-def make_store_listing(masters):
-    """Bilder für den Store-Eintrag in Partner Center (werden dort manuell hochgeladen)."""
-    out = os.path.join(ASSETS, "store")
-    save_png(render(masters["icon.svg"], 300, 300), out, "logo-1x1-300.png")
-    save_png(render(masters["icon.svg"], 1080, 1080), out, "logo-1x1-1080.png")
-    save_png(render(side_svg(400, 600), 720, 1080), out, "poster-2x3-720x1080.png")
-    save_png(render(side_svg(400, 600), 1440, 2160), out, "poster-2x3-1440x2160.png")
-    save_png(render(masters["hero.svg"], 1920, 1080), out, "hero-16x9-1920x1080.png")
-    save_png(render(masters["hero.svg"], 3840, 2160), out, "hero-16x9-3840x2160.png")
-
-
 def main():
     masters = {
         "icon.svg": icon_svg(),
@@ -381,8 +324,6 @@ def main():
     # englische Fassung für das Info-Fenster (Oberflächensprache Englisch)
     save_png(render(masters["side-en.svg"], 600, 1500), APP_ASSETS, "about-side-en.png")
     save_png(icons[256], APP_ASSETS, "logo-256.png")
-    make_msix_images(masters)
-    make_store_listing(masters)
     print("Assets erzeugt in", ASSETS, "und", APP_ASSETS)
 
 

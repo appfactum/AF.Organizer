@@ -157,7 +157,6 @@ Bei jedem **Release-Build** – in Visual Studio Konfiguration „Release“ →
 |---|---|---|
 | 1 | `DistributionPublish` | `dotnet publish` eigenständig (win-x64, inkl. .NET-Laufzeit, Firebird Embedded und ffmpeg) nach `bin\Release\dist-publish`; `firebird.conf` fest auf `Providers = Engine13` |
 | 2 | `PostBuild` (`AfterTargets="PostBuildEvent"`) | `"%INNOSETUP_ISCC%" /Q /DAppVersion=… /DSourceDir=… /DOutputDir=… installer\Organizer.iss` |
-| 3 | `CreateMsix` | MSIX für den Store (siehe unten) |
 
 Fehlt die Variable, zeigt sie auf keine `ISCC.exe` oder fehlen Firebird bzw. `ffmpeg.exe`, bricht der
 Release-Build mit einer klaren Meldung ab. Überspringen mit `-p:SkipSetup=true`.
@@ -172,6 +171,7 @@ Version (aktuell 1.2.0), Herausgeber und Copyright kommen aus `<Version>`, `<Com
 - Startmenü-Eintrag, optional Desktop-Symbol; Deutsch und Englisch; Symbol und Assistentenbilder
   (100–200 %) aus `assets/`
 - Benutzerdaten (`*.fdb`, Einstellungen) bleiben bei der Deinstallation erhalten
+- Die Firebird-Lizenztexte (IDPL/IPL) im Ordner `firebird\doc` werden mit ausgeliefert
 
 `installer\Organizer.iss` setzt Inno Setup 7 voraus (`#if Ver < EncodeVer(7,0,0)` → Fehler) und ist als
 UTF-8 mit BOM gespeichert, weil Inno Setup 7 bei ungültigen Zeichen im Code-Page-Modus abbricht.
@@ -179,65 +179,6 @@ UTF-8 mit BOM gespeichert, weil Inno Setup 7 bei ungültigen Zeichen im Code-Pag
 > **Lizenz FFmpeg:** Mitgeliefert wird das statische **LGPL**-Build. Bei der Weitergabe müssen der
 > Lizenztext beiliegen (erledigt) und der Quellcode von FFmpeg erreichbar sein (Verweis in `SOURCE.txt`).
 > Ein GPL-Build (`-Variant gpl`) würde die Weitergabe den Bedingungen der GPL unterwerfen.
-
-## Microsoft Store (MSIX)
-
-Jeder **Release-Build** erzeugt zusätzlich zum Setup ein MSIX-Paket für den Store:
-`artifacts\msix\Organizer_<Version>.0_x64.msix` (Target `CreateMsix` in `Organizer.csproj`).
-Der Store signiert MSIX-Pakete nach der Zertifizierung selbst – **kein eigenes Zertifikat nötig**.
-
-**Voraussetzung:** Windows SDK (für `makeappx.exe` und `makepri.exe`; wird automatisch in
-`C:\Program Files (x86)\Windows Kits\10\bin\<Version>\x64` gesucht, sonst `-p:WindowsSdkBinPath=…`).
-Überspringen mit `-p:SkipMsix=true`.
-
-### Einmalig: App in Partner Center anlegen
-
-1. Entwicklerkonto auf <https://storedeveloper.microsoft.com> anlegen (für Einzelpersonen und Firmen kostenlos).
-2. In Partner Center → *Apps und Spiele* → *Neues Produkt* → **MSIX- oder PWA-App** → App-Namen reservieren
-   (z. B. „Organizer – Ringbuch“; „Lotus“ nicht im Namen oder in Suchbegriffen verwenden).
-3. *Produktverwaltung* → **Produktidentität** öffnen und die drei Werte in `src/Organizer/Organizer.csproj` eintragen:
-
-   | Partner Center | Organizer.csproj |
-   |---|---|
-   | `Package/Identity/Name` | `MsixIdentityName` |
-   | `Package/Identity/Publisher` | `MsixPublisher` |
-   | `Package/Properties/PublisherDisplayName` | `MsixPublisherDisplayName` |
-   | reservierter App-Name | `MsixDisplayName` |
-
-   Solange die Platzhalter eingetragen sind, warnt der Build: Das Paket taugt dann nur zum lokalen Test.
-
-### Jede Version
-
-1. `<Version>` in `Organizer.csproj` erhöhen (der Store verlangt für jede Einreichung eine höhere Version).
-2. Release-Build → `artifacts\msix\Organizer_<Version>.0_x64.msix`.
-3. Optional lokal testen (PowerShell als Administrator):
-   `powershell -ExecutionPolicy Bypass -File tools\Install-MsixForTest.ps1`
-   – signiert eine Kopie mit einem Testzertifikat und installiert sie. Alternativ mit aktivem
-   Windows-Entwicklermodus: `Add-AppxPackage -Register src\Organizer\bin\Release\msix-layout\AppxManifest.xml`.
-   Für eine gründliche Vorabprüfung: *Windows App Certification Kit* (Teil des Windows SDK).
-4. Partner Center → *Neue Einreichung*:
-   - **Pakete:** die `.msix`-Datei hochladen (unsigniert ist richtig).
-   - **Eigenschaften:** Kategorie *Produktivität*; Datenschutzerklärung-URL (empfohlen, da Adressen und Termine
-     verarbeitet werden – auch wenn alles lokal bleibt).
-   - **Altersfreigaben:** Fragebogen ausfüllen.
-   - **Store-Eintrag (Deutsch/Englisch):** Beschreibung, Funktionen, mindestens ein Screenshot
-     (eigene Bildschirmfotos, z. B. 1920×1080) sowie die Bilder aus `assets/store`:
-     `logo-1x1-1080.png` (1:1-Logo), `poster-2x3-1440x2160.png` (2:3-Poster), `hero-16x9-3840x2160.png` (16:9-Hero).
-   - **Eingeschränkte Funktionen begründen** – Partner Center fragt danach. Vorschlag:
-     > *runFullTrust:* Organizer ist eine klassische WPF-Desktopanwendung (.NET) und benötigt volle Vertrauensstufe.
-     > *unvirtualizedResources:* Organizer speichert die Datenbankdateien des Benutzers unter
-     > %LOCALAPPDATA%\Organizer und die Einstellungen unter %APPDATA%\Organizer – am selben Ort wie die
-     > klassische Installationsvariante. Ohne diese Funktion würden die Daten des Benutzers beim
-     > Deinstallieren der App gelöscht und wären für eine parallel installierte Desktop-Version unsichtbar.
-5. Einreichen – die Zertifizierung dauert meist einige Tage. Updates verteilt der Store danach automatisch.
-
-### Besonderheiten im MSIX-Betrieb
-
-- Der Programmordner (`C:\Program Files\WindowsApps\…`) ist schreibgeschützt; `firebird.conf` ist deshalb
-  beim Build fest auf `Providers = Engine13` gesetzt.
-- Schreib-Virtualisierung ist abgeschaltet (`desktop6:FileSystemWriteVirtualization`), damit Organizer-Dateien
-  und Einstellungen beim Deinstallieren **nicht** gelöscht werden.
-- Die Firebird-Lizenztexte (IDPL/IPL) liegen im Ordner `firebird\doc` und werden mit ausgeliefert.
 
 ## Grafiken
 
@@ -250,8 +191,6 @@ Der Store signiert MSIX-Pakete nach der Zertifizierung selbst – **kein eigenes
 | `assets/header` | Banner 1200×300 und 2400×600 |
 | `assets/hero` | Hero 1920×1080 / 3840×2160, Hochformat-Grafik 400×1000 / 600×1500 |
 | `assets/setup` | Assistentenbilder für InnoSetup (100 % – 200 %) |
-| `assets/msix` | Kachel- und Taskleistenbilder für das MSIX-Paket (`scale-*`, `targetsize-*`) |
-| `assets/store` | Bilder für den Store-Eintrag (Logo 1:1, Poster 2:3, Hero 16:9) |
 
 Neu erzeugen: `pip install cairosvg pillow` und `python tools/make-assets.py`
 (kopiert Symbol und Info-Grafik auch nach `src/Organizer/Assets`).
