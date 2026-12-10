@@ -31,7 +31,7 @@ public partial class AboutWindow : Window
             SideImage.ImageSource = new BitmapImage(new Uri("pack://application:,,,/Assets/about-side-en.png"));
 
         var version = Assembly.GetExecutingAssembly().GetName().Version;
-        VersionText.Text = $"Version {version?.ToString(3) ?? "1.1.0"}  ·  {(Environment.Is64BitProcess ? "64 Bit" : "32 Bit")}";
+        VersionText.Text = $"Version {version?.ToString(3) ?? "1.2.0"}  ·  {(Environment.Is64BitProcess ? "64 Bit" : "32 Bit")}";
         var file = AppServices.Db?.FilePath;
         CopyrightText.Text = Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyCopyrightAttribute>()?.Copyright
                              ?? "© 2026 Heiko Müller, Softwareentwicklung";

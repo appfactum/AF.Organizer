@@ -3,7 +3,7 @@
 ;  Wird bei jedem Release-Build automatisch kompiliert: Post-Build-Ereignis
 ;  (Target "PostBuild" in Organizer.csproj). ISCC.exe wird dabei ausschließlich
 ;  über die Umgebungsvariable INNOSETUP_ISCC gefunden. Manuell:
-;    "%INNOSETUP_ISCC%" /DAppVersion=1.1.0 /DSourceDir=<publish-Ordner> installer\Organizer.iss
+;    "%INNOSETUP_ISCC%" /DAppVersion=1.2.0 /DSourceDir=<publish-Ordner> installer\Organizer.iss
 ;  Die Datei ist UTF-8 mit BOM gespeichert (Inno Setup 7 bricht bei ungültigen
 ;  Zeichen im Code-Page-Modus ab).
 ; =============================================================================
@@ -13,7 +13,7 @@
 #endif
 
 #ifndef AppVersion
-  #define AppVersion "1.1.0"
+  #define AppVersion "1.2.0"
 #endif
 #ifndef SourceDir
   #define SourceDir "..\src\Organizer\bin\Release\dist-publish"

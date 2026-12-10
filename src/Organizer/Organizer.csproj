@@ -16,7 +16,7 @@
     <SelfContained>true</SelfContained>
     <!-- Ausgabe weiter unter bin\<Konfiguration>\net10.0-windows (ohne zusätzlichen Unterordner win-x64) -->
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Product>Organizer</Product>
     <Authors>Heiko Müller, Softwareentwicklung</Authors>
     <Company>Heiko Müller, Softwareentwicklung</Company>

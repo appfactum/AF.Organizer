@@ -12,7 +12,7 @@
   xmlns:desktop6="http://schemas.microsoft.com/appx/manifest/desktop/windows10/6"
   IgnorableNamespaces="uap rescap desktop6">
 
-  <Identity Name="WIRD-ERSETZT" Publisher="CN=WIRD-ERSETZT" Version="1.1.0.0" ProcessorArchitecture="x64" />
+  <Identity Name="WIRD-ERSETZT" Publisher="CN=WIRD-ERSETZT" Version="1.2.0.0" ProcessorArchitecture="x64" />
 
   <Properties>
     <DisplayName>Organizer</DisplayName>

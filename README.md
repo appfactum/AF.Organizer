@@ -161,7 +161,7 @@ Bei jedem **Release-Build** – in Visual Studio Konfiguration „Release“ →
 
 Fehlt die Variable, zeigt sie auf keine `ISCC.exe` oder fehlen Firebird bzw. `ffmpeg.exe`, bricht der
 Release-Build mit einer klaren Meldung ab. Überspringen mit `-p:SkipSetup=true`.
-Version (aktuell 1.1.0), Herausgeber und Copyright kommen aus `<Version>`, `<Company>` und `<Copyright>` in der Projektdatei (Herausgeber: Heiko Müller, Softwareentwicklung) und werden an Inno Setup übergeben.
+Version (aktuell 1.2.0), Herausgeber und Copyright kommen aus `<Version>`, `<Company>` und `<Copyright>` in der Projektdatei (Herausgeber: Heiko Müller, Softwareentwicklung) und werden an Inno Setup übergeben.
 
 ### Was das Setup installiert
 
