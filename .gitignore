@@ -7,3 +7,4 @@ src/Organizer/firebird/
 *.fdb
 artifacts/
 src/Organizer/ffmpeg/
+__pycache__/
