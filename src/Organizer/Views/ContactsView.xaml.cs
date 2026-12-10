@@ -8,6 +8,7 @@ using Microsoft.Win32;
 using Organizer.Controls;
 using Organizer.Data;
 using Organizer.Services;
+using static Organizer.Services.Loc;
 
 namespace Organizer.Views;
 
@@ -30,7 +31,7 @@ public partial class ContactsView : UserControl, ISection
         Book.NextPage += (_, _) => PageForward();
     }
 
-    public string Title => "Adressen";
+    public string Title => T("Adressen");
     public FrameworkElement? Toolbar => _toolbar;
     public event EventHandler<string>? StatusChanged;
 
@@ -40,7 +41,7 @@ public partial class ContactsView : UserControl, ISection
         var add = new Button
         {
             Content = "＋ Neue Adresse", Style = (Style)FindResource("ToolTextButton"),
-            ToolTip = new SuperTip("Neue Adresse", "Legt eine neue Adresskarte an.", "Doppelklick auf eine freie Stelle der Adressliste legt ebenfalls eine Karte an.", "Strg+N")
+            ToolTip = new SuperTip(T("Neue Adresse"), T("Legt eine neue Adresskarte an."), T("Doppelklick auf eine freie Stelle der Adressliste legt ebenfalls eine Karte an."), "Strg+N")
         };
         add.Click += (_, _) => NewItem();
         panel.Children.Add(add);
@@ -48,7 +49,7 @@ public partial class ContactsView : UserControl, ISection
         var export = new Button
         {
             Content = "vCard-Export…", Style = (Style)FindResource("ToolTextButton"),
-            ToolTip = new SuperTip("vCard-Export", "Speichert die angezeigten Adressen als vCard-Datei (.vcf) für Outlook, Thunderbird oder das Smartphone.", "Mit Buchstabenregister oder Schnellsuche vorher filtern, um nur einen Teil zu exportieren.")
+            ToolTip = new SuperTip(T("vCard-Export"), T("Speichert die angezeigten Adressen als vCard-Datei (.vcf) für Outlook, Thunderbird oder das Smartphone."), T("Mit Buchstabenregister oder Schnellsuche vorher filtern, um nur einen Teil zu exportieren."))
         };
         export.Click += (_, _) => ExportVCard();
         panel.Children.Add(export);
@@ -67,7 +68,7 @@ public partial class ContactsView : UserControl, ISection
 
     public void NewItem()
     {
-        var c = new Contact { Category = "Geschäftlich", Country = "Deutschland" };
+        var c = new Contact { Category = "Geschäftlich", Country = T("Deutschland") };
         if (Editors.EditContact(c))
         {
             _selectId = c.Id;
@@ -86,7 +87,7 @@ public partial class ContactsView : UserControl, ISection
     public void DeleteSelected()
     {
         if (ContactList.SelectedItem is not Contact c) return;
-        if (!Ui.Confirm($"Adresse „{c.DisplayName}“ wirklich löschen?")) return;
+        if (!Ui.Confirm(F("Adresse „{0}“ wirklich löschen?", c.DisplayName))) return;
         AppServices.Repo.DeleteContact(c.Id);
         _selectId = null;
         Refresh();
@@ -141,9 +142,9 @@ public partial class ContactsView : UserControl, ISection
             Style = (Style)FindResource("LetterTab"),
             Opacity = hasEntries ? 1 : 0.45,
             ToolTip = letter == null
-                ? new SuperTip("Alle Adressen", "Zeigt alle Adressen des Adressbuchs.", null)
-                : new SuperTip($"Buchstabe {letter}", $"Zeigt alle Adressen, deren Nachname (bzw. Firma) mit {letter} beginnt.",
-                    hasEntries ? "Beim Ziehen eines Verknüpfungspunkts hier verweilen schlägt diesen Buchstaben auf." : "Unter diesem Buchstaben gibt es noch keine Adressen.")
+                ? new SuperTip(T("Alle Adressen"), T("Zeigt alle Adressen des Adressbuchs."), null)
+                : new SuperTip(F("Buchstabe {0}", letter), F("Zeigt alle Adressen, deren Nachname (bzw. Firma) mit {0} beginnt.", letter),
+                    hasEntries ? T("Beim Ziehen eines Verknüpfungspunkts hier verweilen schlägt diesen Buchstaben auf.") : T("Unter diesem Buchstaben gibt es noch keine Adressen."))
         };
         if (active)
         {
@@ -209,8 +210,8 @@ public partial class ContactsView : UserControl, ISection
         if (select != null) ContactList.ScrollIntoView(select);
         ShowDetail(select);
 
-        Book.LeftHeader = _letter == null ? "Adressen" : $"Adressen · {_letter}";
-        CountText.Text = $"{_shown.Count} von {_all.Count} Adressen";
+        Book.LeftHeader = _letter == null ? T("Adressen") : F("Adressen · {0}", _letter);
+        CountText.Text = F("{0} von {1} Adressen", _shown.Count, _all.Count);
         StatusChanged?.Invoke(this, CountText.Text);
     }
 
@@ -240,7 +241,7 @@ public partial class ContactsView : UserControl, ISection
             Book.RightHeader = "";
             DetailPanel.Children.Add(new TextBlock
             {
-                Text = "Keine Adresse ausgewählt.\nDoppelklick links auf eine freie Stelle legt eine neue Adresse an.",
+                Text = T("Keine Adresse ausgewählt.\nDoppelklick links auf eine freie Stelle legt eine neue Adresse an."),
                 Foreground = Palette.InkSoft, FontStyle = FontStyles.Italic, TextWrapping = TextWrapping.Wrap
             });
             return;
@@ -267,41 +268,41 @@ public partial class ContactsView : UserControl, ISection
                 Foreground = Palette.InkSoft, FontSize = 14, Margin = new Thickness(0, 0, 0, 6), TextWrapping = TextWrapping.Wrap
             });
 
-        Section(card, "Anschrift");
-        Row(card, "Straße", c.Street);
-        Row(card, "Ort", c.CityLine);
-        Row(card, "Land", c.Country);
+        Section(card, T("Anschrift"));
+        Row(card, T("Straße"), c.Street);
+        Row(card, T("Ort"), c.CityLine);
+        Row(card, T("Land"), c.Country);
 
-        Section(card, "Telefon");
-        Row(card, "Geschäftlich", c.PhoneWork, () => Ui.OpenShell("tel:" + Digits(c.PhoneWork)));
-        Row(card, "Privat", c.PhoneHome, () => Ui.OpenShell("tel:" + Digits(c.PhoneHome)));
-        Row(card, "Mobil", c.PhoneMobile, () => Ui.OpenShell("tel:" + Digits(c.PhoneMobile)));
-        Row(card, "Fax", c.Fax);
+        Section(card, T("Telefon"));
+        Row(card, T("Geschäftlich"), c.PhoneWork, () => Ui.OpenShell("tel:" + Digits(c.PhoneWork)));
+        Row(card, T("Privat"), c.PhoneHome, () => Ui.OpenShell("tel:" + Digits(c.PhoneHome)));
+        Row(card, T("Mobil"), c.PhoneMobile, () => Ui.OpenShell("tel:" + Digits(c.PhoneMobile)));
+        Row(card, T("Fax"), c.Fax);
 
-        Section(card, "Internet");
-        Row(card, "E-Mail", c.Email, () => Ui.OpenShell("mailto:" + c.Email.Trim()));
-        Row(card, "Web", c.Web, () => Ui.OpenShell(c.Web.Contains("://") ? c.Web.Trim() : "https://" + c.Web.Trim()));
+        Section(card, T("Internet"));
+        Row(card, T("E-Mail"), c.Email, () => Ui.OpenShell("mailto:" + c.Email.Trim()));
+        Row(card, T("Web"), c.Web, () => Ui.OpenShell(c.Web.Contains("://") ? c.Web.Trim() : "https://" + c.Web.Trim()));
 
         if (c.Birthday != null || !string.IsNullOrWhiteSpace(c.Category))
         {
-            Section(card, "Sonstiges");
+            Section(card, T("Sonstiges"));
             if (c.Birthday is DateTime birthday)
             {
                 var today = DateTime.Today;
                 int age = today.Year - birthday.Year - (today < Anniversary.DateIn(today.Year, birthday.Month, birthday.Day) ? 1 : 0);
-                Row(card, "Geburtstag", $"{birthday:dd.MM.yyyy} ({age} Jahre)");
+                Row(card, T("Geburtstag"), F("{0:dd.MM.yyyy} ({1} Jahre)", birthday, age));
             }
-            Row(card, "Kategorie", c.Category);
+            Row(card, T("Kategorie"), Display(c.Category));
         }
 
         if (!string.IsNullOrWhiteSpace(c.Notes))
         {
-            Section(card, "Notizen");
+            Section(card, T("Notizen"));
             card.Children.Add(new TextBlock { Text = c.Notes.Trim(), TextWrapping = TextWrapping.Wrap, Foreground = Palette.Ink });
         }
 
         var edit = new Button { Content = "Bearbeiten…", Style = (Style)FindResource("PaperButton"),
-            ToolTip = new SuperTip("Adresse bearbeiten", "Öffnet die Adresskarte zum Bearbeiten.", null, "F2"), Margin = new Thickness(0, 16, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
+            ToolTip = new SuperTip(T("Adresse bearbeiten"), T("Öffnet die Adresskarte zum Bearbeiten."), null, "F2"), Margin = new Thickness(0, 16, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
         edit.Click += (_, _) => EditSelected();
         card.Children.Add(edit);
 
@@ -348,7 +349,7 @@ public partial class ContactsView : UserControl, ISection
     {
         var dialog = new SaveFileDialog
         {
-            Title = "Adressen exportieren",
+            Title = T("Adressen exportieren"),
             Filter = "vCard (*.vcf)|*.vcf",
             DefaultExt = ".vcf",
             FileName = "Adressen.vcf"
@@ -356,6 +357,6 @@ public partial class ContactsView : UserControl, ISection
         if (dialog.ShowDialog(Window.GetWindow(this)) != true) return;
         var list = _shown.Count > 0 ? _shown : _all;
         VCardExporter.Export(list, dialog.FileName);
-        StatusChanged?.Invoke(this, $"{list.Count} Adressen exportiert nach {dialog.FileName}");
+        StatusChanged?.Invoke(this, F("{0} Adressen exportiert nach {1}", list.Count, dialog.FileName));
     }
 }

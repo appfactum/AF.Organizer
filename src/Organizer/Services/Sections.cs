@@ -5,7 +5,11 @@ namespace Organizer.Services;
 public enum SectionKind { Calendar = 0, Todo = 1, Contacts = 2, Planner = 3, Notepad = 4, Anniversary = 5 }
 
 /// <summary>Beschreibung eines Registers (Titel, Registerfarbe, Akzentfarbe, Symbol).</summary>
-public sealed record SectionInfo(SectionKind Kind, string Title, string TabColor, string Accent, string Tint, string Glyph);
+public sealed record SectionInfo(SectionKind Kind, string GermanTitle, string TabColor, string Accent, string Tint, string Glyph)
+{
+    /// <summary>Titel in der aktuellen Oberflächensprache.</summary>
+    public string Title => Loc.T(GermanTitle);
+}
 
 public static class SectionCatalog
 {

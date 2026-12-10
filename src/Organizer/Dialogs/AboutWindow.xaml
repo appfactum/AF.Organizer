@@ -1,8 +1,9 @@
 <Window x:Class="Organizer.Dialogs.AboutWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:Organizer.Services"
         xmlns:c="clr-namespace:Organizer.Controls"
-        Title="Über Organizer"
+        Title="{l:T 'Über Organizer'}"
         Width="600" Height="500"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="NoResize" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
@@ -93,86 +94,61 @@
                             <TranslateTransform x:Name="ScrollOffset"/>
                         </StackPanel.RenderTransform>
 
-                        <TextBlock Style="{StaticResource AboutHeading}" Margin="0,0,0,6" Text="Ihr Ringbuch auf dem Bildschirm"/>
+                        <TextBlock Style="{StaticResource AboutHeading}" Margin="0,0,0,6" Text="{l:T 'Ihr Ringbuch auf dem Bildschirm'}"/>
+                        <TextBlock Style="{StaticResource AboutText}" Text="{l:T 'Ledereinband, Papierseiten und Ringbindung – mit farbigen Registern, die beim Blättern von einer Seite auf die andere wandern. Wie Sie es vom klassischen Lotus Organizer kennen.'}"/>
+
+                        <TextBlock Style="{StaticResource AboutHeading}" Text="{l:T 'Sechs Bereiche, ein Buch'}"/>
                         <TextBlock Style="{StaticResource AboutText}">
-                            Ledereinband, Papierseiten und Ringbindung – mit farbigen Registern, die beim Blättern
-                            von einer Seite auf die andere wandern. Wie Sie es vom klassischen Lotus Organizer kennen.
+                            <Run Foreground="#3E76B0" FontWeight="SemiBold" Text="{l:T Kalender}"/><Run Text=" "/><Run Text="{l:T 'mit Tages-, Wochen- und Monatsansicht'}"/><LineBreak/>
+                            <Run Foreground="#B8901A" FontWeight="SemiBold" Text="{l:T Aufgaben}"/><Run Text=" "/><Run Text="{l:T 'nach Status, Priorität oder Kategorie'}"/><LineBreak/>
+                            <Run Foreground="#C06A22" FontWeight="SemiBold" Text="{l:T Adressen}"/><Run Text=" "/><Run Text="{l:T 'mit Buchstabenregister A–Z'}"/><LineBreak/>
+                            <Run Foreground="#4E8A2E" FontWeight="SemiBold" Text="{l:T Planer}"/><Run Text=" "/><Run Text="{l:T 'für Urlaub, Reisen und Projekte'}"/><LineBreak/>
+                            <Run Foreground="#B0486A" FontWeight="SemiBold" Text="{l:T Notizbuch}"/><Run Text=" "/><Run Text="{l:T 'mit linierten Seiten'}"/><LineBreak/>
+                            <Run Foreground="#6E52A3" FontWeight="SemiBold" Text="{l:T Jahrestage}"/><Run Text=" "/><Run Text="{l:T 'und Geburtstage'}"/>
                         </TextBlock>
 
-                        <TextBlock Style="{StaticResource AboutHeading}" Text="Sechs Bereiche, ein Buch"/>
-                        <TextBlock Style="{StaticResource AboutText}">
-                            <Run Foreground="#3E76B0" FontWeight="SemiBold">Kalender</Run> mit Tages-, Wochen- und Monatsansicht<LineBreak/>
-                            <Run Foreground="#B8901A" FontWeight="SemiBold">Aufgaben</Run> nach Status, Priorität oder Kategorie<LineBreak/>
-                            <Run Foreground="#C06A22" FontWeight="SemiBold">Adressen</Run> mit Buchstabenregister A–Z<LineBreak/>
-                            <Run Foreground="#4E8A2E" FontWeight="SemiBold">Planer</Run> für Urlaub, Reisen und Projekte<LineBreak/>
-                            <Run Foreground="#B0486A" FontWeight="SemiBold">Notizbuch</Run> mit linierten Seiten<LineBreak/>
-                            <Run Foreground="#6E52A3" FontWeight="SemiBold">Jahrestage</Run> und Geburtstage
-                        </TextBlock>
+                        <TextBlock Style="{StaticResource AboutHeading}" Text="{l:T 'Alles ist verknüpft'}"/>
+                        <TextBlock Style="{StaticResource AboutText}" Text="{l:T 'Ziehen Sie das Kettensymbol eines Eintrags auf einen anderen – den Termin auf die Adresse, die Notiz auf die Aufgabe. Ein Klick genügt, um später dorthin zu springen.'}"/>
 
-                        <TextBlock Style="{StaticResource AboutHeading}" Text="Alles ist verknüpft"/>
-                        <TextBlock Style="{StaticResource AboutText}">
-                            Ziehen Sie das Kettensymbol eines Eintrags auf einen anderen – den Termin auf die Adresse,
-                            die Notiz auf die Aufgabe. Ein Klick genügt, um später dorthin zu springen.
-                        </TextBlock>
+                        <TextBlock Style="{StaticResource AboutHeading}" Text="{l:T 'Blättern wie im echten Buch'}"/>
+                        <TextBlock Style="{StaticResource AboutText}" Text="{l:T 'Ein Klick auf das Eselsohr – und die Seite schlägt sichtbar um. Termine lassen sich per Drag &amp; Drop in die nächste Woche tragen.'}"/>
 
-                        <TextBlock Style="{StaticResource AboutHeading}" Text="Blättern wie im echten Buch"/>
-                        <TextBlock Style="{StaticResource AboutText}">
-                            Ein Klick auf das Eselsohr – und die Seite schlägt sichtbar um.
-                            Termine lassen sich per Drag &amp; Drop in die nächste Woche tragen.
-                        </TextBlock>
+                        <TextBlock Style="{StaticResource AboutHeading}" Text="{l:T 'Nichts mehr vergessen'}"/>
+                        <TextBlock Style="{StaticResource AboutText}" Text="{l:T 'Erinnerungen mit Signalton, Serientermine, Feiertage, Geburtstage aus dem Adressbuch und überfällige Aufgaben – alles auf einen Blick.'}"/>
 
-                        <TextBlock Style="{StaticResource AboutHeading}" Text="Nichts mehr vergessen"/>
-                        <TextBlock Style="{StaticResource AboutText}">
-                            Erinnerungen mit Signalton, Serientermine, Feiertage,
-                            Geburtstage aus dem Adressbuch und überfällige Aufgaben – alles auf einen Blick.
-                        </TextBlock>
+                        <TextBlock Style="{StaticResource AboutHeading}" Text="{l:T 'Ihre Daten bleiben bei Ihnen'}"/>
+                        <TextBlock Style="{StaticResource AboutText}" Text="{l:T 'Eine lokale Datei, kein Server, keine Cloud. Auf Wunsch mit Kennwort geschützt und mit einem Klick gesichert.'}"/>
 
-                        <TextBlock Style="{StaticResource AboutHeading}" Text="Ihre Daten bleiben bei Ihnen"/>
-                        <TextBlock Style="{StaticResource AboutText}">
-                            Eine lokale Datei, kein Server, keine Cloud. Auf Wunsch mit Kennwort geschützt
-                            und mit einem Klick gesichert.
-                        </TextBlock>
+                        <TextBlock Style="{StaticResource AboutHeading}" Text="{l:T 'Von Organizer zu Organizer'}"/>
+                        <TextBlock Style="{StaticResource AboutText}" Text="{l:T 'Bereiche exportieren und in einen anderen Organizer importieren – jeder Eintrag trägt eine eigene Kennung und wird beim nächsten Import einfach aktualisiert.'}"/>
 
-                        <TextBlock Style="{StaticResource AboutHeading}" Text="Von Organizer zu Organizer"/>
-                        <TextBlock Style="{StaticResource AboutText}">
-                            Bereiche exportieren und in einen anderen Organizer importieren – jeder Eintrag
-                            trägt eine eigene Kennung und wird beim nächsten Import einfach aktualisiert.
-                        </TextBlock>
+                        <TextBlock Style="{StaticResource AboutHeading}" Text="{l:T 'Schnell gefunden'}"/>
+                        <TextBlock Style="{StaticResource AboutText}" Text="{l:T 'Die Volltextsuche (Strg+F) durchsucht alle sechs Bereiche auf einmal.'}"/>
 
-                        <TextBlock Style="{StaticResource AboutHeading}" Text="Schnell gefunden"/>
-                        <TextBlock Style="{StaticResource AboutText}">
-                            Die Volltextsuche (Strg+F) durchsucht alle sechs Bereiche auf einmal.
-                        </TextBlock>
-
-                        <TextBlock Style="{StaticResource AboutHeading}" Text="Entwicklung"/>
+                        <TextBlock Style="{StaticResource AboutHeading}" Text="{l:T 'Entwicklung'}"/>
                         <TextBlock Style="{StaticResource AboutText}">
                             Heiko Müller, Softwareentwicklung
                         </TextBlock>
 
-                        <TextBlock Style="{StaticResource AboutHeading}" Text="Technik"/>
+                        <TextBlock Style="{StaticResource AboutHeading}" Text="{l:T 'Technik'}"/>
                         <TextBlock Style="{StaticResource AboutText}">
                             .NET 10 · WPF<LineBreak/>
                             Firebird 5 Embedded · FirebirdClient<LineBreak/>
-                            Per-Monitor-DPI für scharfe Darstellung
+                            <Run Text="{l:T 'Per-Monitor-DPI für scharfe Darstellung'}"/>
                         </TextBlock>
 
-                        <TextBlock Style="{StaticResource AboutHeading}" Text="Mit Dank an"/>
-                        <TextBlock Style="{StaticResource AboutText}">
-                            die Erfinder des Lotus Organizer, dessen Ringbuch-Idee dieses Programm inspiriert hat.
-                        </TextBlock>
-                        <TextBlock Style="{StaticResource AboutText}" FontSize="11.5" LineHeight="16" Foreground="#8C847A" Margin="0,6,0,0">
-                            Lotus Organizer ist eine Marke der jeweiligen Rechteinhaber.
-                            Dieses Programm ist eine unabhängige Neuentwicklung.
-                        </TextBlock>
+                        <TextBlock Style="{StaticResource AboutHeading}" Text="{l:T 'Mit Dank an'}"/>
+                        <TextBlock Style="{StaticResource AboutText}" Text="{l:T 'die Erfinder des Lotus Organizer, dessen Ringbuch-Idee dieses Programm inspiriert hat.'}"/>
+                        <TextBlock Style="{StaticResource AboutText}" FontSize="11.5" LineHeight="16" Foreground="#8C847A" Margin="0,6,0,0" Text="{l:T 'Lotus Organizer ist eine Marke der jeweiligen Rechteinhaber. Dieses Programm ist eine unabhängige Neuentwicklung.'}"/>
 
                         <Image Source="/Assets/logo-256.png" Width="56" Height="56" Margin="0,28,0,6"
                                RenderOptions.BitmapScalingMode="HighQuality"/>
-                        <TextBlock Style="{StaticResource AboutHeading}" Margin="0,0,0,0" Text="Viel Freude beim Organisieren!"/>
+                        <TextBlock Style="{StaticResource AboutHeading}" Margin="0,0,0,0" Text="{l:T 'Viel Freude beim Organisieren!'}"/>
                     </StackPanel>
                 </Canvas>
 
                 <DockPanel Grid.Row="2">
-                    <Button DockPanel.Dock="Right" Content="Schließen" IsDefault="True" IsCancel="True"
+                    <Button DockPanel.Dock="Right" Content="{l:T 'Schließen'}" IsDefault="True" IsCancel="True"
                             Style="{StaticResource DialogButton}" Click="Close_Click"/>
                     <TextBlock x:Name="CopyrightText" VerticalAlignment="Center" FontSize="11.5" Foreground="#8C847A"
                                TextTrimming="CharacterEllipsis"/>

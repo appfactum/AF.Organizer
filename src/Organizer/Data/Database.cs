@@ -2,6 +2,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 using FirebirdSql.Data.FirebirdClient;
+using static Organizer.Services.Loc;
 
 namespace Organizer.Data;
 
@@ -157,8 +158,7 @@ public sealed class Database
     {
         if (IsNetworkPath(FilePath))
             throw new InvalidOperationException(
-                $"Die Datei „{FilePath}“ liegt auf einem Netzlaufwerk. Firebird Embedded kann nur " +
-                "Datenbanken auf lokalen Laufwerken öffnen. Bitte einen lokalen Speicherort wählen.");
+                F("Die Datei „{0}“ liegt auf einem Netzlaufwerk. Firebird Embedded kann nur Datenbanken auf lokalen Laufwerken öffnen. Bitte einen lokalen Speicherort wählen.", FilePath));
 
         bool created = false;
         if (!File.Exists(FilePath))
@@ -208,8 +208,8 @@ public sealed class Database
         var sb = new StringBuilder();
         if (databasePath != null)
         {
-            sb.AppendLine("Datei: " + databasePath);
-            if (IsNetworkPath(databasePath)) sb.AppendLine("  → liegt auf einem NETZLAUFWERK (von Firebird Embedded nicht unterstützt)");
+            sb.AppendLine(T("Datei: ") + databasePath);
+            if (IsNetworkPath(databasePath)) sb.AppendLine(T("  → liegt auf einem NETZLAUFWERK (von Firebird Embedded nicht unterstützt)"));
             sb.AppendLine();
         }
         for (var e = ex; e != null; e = e.InnerException)
@@ -223,20 +223,20 @@ public sealed class Database
                     if (!string.IsNullOrEmpty(msg) && !sb.ToString().Contains(msg))
                         sb.AppendLine("  • " + msg);
                 }
-                sb.AppendLine($"  (Firebird-Fehlercode {fb.ErrorCode})");
+                sb.AppendLine(F("  (Firebird-Fehlercode {0})", fb.ErrorCode));
             }
         }
         sb.AppendLine();
-        sb.AppendLine("Engine-Ordner: " + FirebirdDirectory);
-        sb.AppendLine("  fbclient.dll:        " + (File.Exists(ClientLibraryPath) ? "vorhanden" : "FEHLT"));
-        sb.AppendLine("  plugins\\engine13.dll: " + (File.Exists(EnginePluginPath) ? "vorhanden" : "FEHLT"));
-        sb.AppendLine("  firebird.conf:       " + (File.Exists(ConfigPath) ? "vorhanden" : "FEHLT"));
-        sb.AppendLine("  ICU-Bibliotheken:    " +
+        sb.AppendLine(T("Engine-Ordner: ") + FirebirdDirectory);
+        sb.AppendLine("  fbclient.dll:        " + (File.Exists(ClientLibraryPath) ? T("vorhanden") : T("FEHLT")));
+        sb.AppendLine("  plugins\\engine13.dll: " + (File.Exists(EnginePluginPath) ? T("vorhanden") : T("FEHLT")));
+        sb.AppendLine("  firebird.conf:       " + (File.Exists(ConfigPath) ? T("vorhanden") : T("FEHLT")));
+        sb.AppendLine(T("  ICU-Bibliotheken:    ") +
                       (Directory.Exists(FirebirdDirectory) && Directory.GetFiles(FirebirdDirectory, "icu*.dll").Length > 0
-                          ? "vorhanden" : "FEHLEN"));
+                          ? T("vorhanden") : T("FEHLEN")));
 
         sb.AppendLine();
-        sb.AppendLine("Geladene Firebird-Module:");
+        sb.AppendLine(T("Geladene Firebird-Module:"));
         bool any = false;
         try
         {
@@ -254,13 +254,13 @@ public sealed class Database
         {
             // Modulliste nicht verfügbar
         }
-        if (!any) sb.AppendLine("  (keine)");
+        if (!any) sb.AppendLine(T("  (keine)"));
 
         try
         {
             using var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Firebird Project\Firebird Server\Instances");
             if (key?.GetValue("DefaultInstance") is string installed)
-                sb.AppendLine($"Hinweis: installierter Firebird in der Registry: {installed} (wird nicht verwendet)");
+                sb.AppendLine(F("Hinweis: installierter Firebird in der Registry: {0} (wird nicht verwendet)", installed));
         }
         catch
         {
@@ -281,7 +281,7 @@ public sealed class Database
                                   .Where(l => l.Length > 0)
                                   .TakeLast(12);
                 sb.AppendLine();
-                sb.AppendLine($"Letzte Einträge in {log}:");
+                sb.AppendLine(F("Letzte Einträge in {0}:", log));
                 foreach (var line in lines) sb.AppendLine("  " + line.Trim());
             }
             catch

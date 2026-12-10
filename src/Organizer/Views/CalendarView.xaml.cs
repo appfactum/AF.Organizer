@@ -7,6 +7,7 @@ using System.Windows.Media;
 using Organizer.Controls;
 using Organizer.Data;
 using Organizer.Services;
+using static Organizer.Services.Loc;
 
 namespace Organizer.Views;
 
@@ -35,7 +36,7 @@ public partial class CalendarView : UserControl, ISection
         Book.NextPage += (_, _) => PageForward();
     }
 
-    public string Title => "Kalender";
+    public string Title => T("Kalender");
     public FrameworkElement? Toolbar => _toolbar;
     public event EventHandler<string>? StatusChanged;
 
@@ -121,22 +122,22 @@ public partial class CalendarView : UserControl, ISection
     StackPanel BuildToolbar()
     {
         var panel = new StackPanel { Orientation = Orientation.Horizontal };
-        panel.Children.Add(ModeButton("Tag", CalendarMode.Day));
-        panel.Children.Add(ModeButton("Woche", CalendarMode.Week));
-        panel.Children.Add(ModeButton("Monat", CalendarMode.Month));
+        panel.Children.Add(ModeButton(T("Tag"), CalendarMode.Day));
+        panel.Children.Add(ModeButton(T("Woche"), CalendarMode.Week));
+        panel.Children.Add(ModeButton(T("Monat"), CalendarMode.Month));
 
         var today = new Button { Content = "Heute", Style = (Style)FindResource("ToolTextButton"), Margin = new Thickness(18, 0, 6, 0),
-            ToolTip = new SuperTip("Heute", "Schlägt den heutigen Tag in der gewählten Ansicht auf.", null, "Strg+T") };
+            ToolTip = new SuperTip(T("Heute"), T("Schlägt den heutigen Tag in der gewählten Ansicht auf."), null, "Strg+T") };
         today.Click += (_, _) => GoToday();
         panel.Children.Add(today);
 
-        var label = new TextBlock { Text = "Gehe zu:", Foreground = Palette.FromHex("#C9BFA8"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 6, 0) };
+        var label = new TextBlock { Text = T("Gehe zu:"), Foreground = Palette.FromHex("#C9BFA8"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 6, 0) };
         panel.Children.Add(label);
 
         _picker = new DatePicker
         {
             Width = 130, SelectedDate = _date, VerticalAlignment = VerticalAlignment.Center,
-            ToolTip = new SuperTip("Gehe zu Datum", "Springt im Kalender direkt zu einem beliebigen Datum.", "Datum eintippen (z. B. 24.12.2026) und Enter drücken oder im Kalender auswählen.")
+            ToolTip = new SuperTip(T("Gehe zu Datum"), T("Springt im Kalender direkt zu einem beliebigen Datum."), T("Datum eintippen (z. B. 24.12.2026) und Enter drücken oder im Kalender auswählen."))
         };
         _picker.SelectedDateChanged += (_, _) =>
         {
@@ -149,7 +150,7 @@ public partial class CalendarView : UserControl, ISection
         var newButton = new Button
         {
             Content = "＋ Neuer Termin", Style = (Style)FindResource("ToolTextButton"), Margin = new Thickness(18, 0, 0, 0),
-            ToolTip = new SuperTip("Neuer Termin", "Legt einen neuen Termin am gewählten Tag um 9:00 Uhr an.", "Doppelklick auf einen Tag oder eine Stunde legt den Termin direkt dort an.", "Strg+N")
+            ToolTip = new SuperTip(T("Neuer Termin"), T("Legt einen neuen Termin am gewählten Tag um 9:00 Uhr an."), T("Doppelklick auf einen Tag oder eine Stunde legt den Termin direkt dort an."), "Strg+N")
         };
         newButton.Click += (_, _) => NewItem();
         panel.Children.Add(newButton);
@@ -166,9 +167,9 @@ public partial class CalendarView : UserControl, ISection
             IsChecked = mode == _mode,
             ToolTip = mode switch
             {
-                CalendarMode.Day => new SuperTip("Tagesansicht", "Zeigt zwei Tage nebeneinander mit Stundenraster von 7 bis 20 Uhr.", "Termine lassen sich per Drag & Drop auf eine andere Stunde ziehen."),
-                CalendarMode.Week => new SuperTip("Wochenansicht", "Montag bis Mittwoch links, Donnerstag bis Sonntag rechts – wie im klassischen Kalenderbuch.", "Termine per Drag & Drop auf einen anderen Tag ziehen; über dem Eselsohr verweilen blättert zur nächsten Woche."),
-                _ => new SuperTip("Monatsansicht", "Monatsübersicht links, die Einträge des gewählten Tages rechts.", "Einmal auf einen Tag klicken zeigt seine Einträge, Doppelklick legt einen Termin an.")
+                CalendarMode.Day => new SuperTip(T("Tagesansicht"), T("Zeigt zwei Tage nebeneinander mit Stundenraster von 7 bis 20 Uhr."), T("Termine lassen sich per Drag & Drop auf eine andere Stunde ziehen.")),
+                CalendarMode.Week => new SuperTip(T("Wochenansicht"), T("Montag bis Mittwoch links, Donnerstag bis Sonntag rechts – wie im klassischen Kalenderbuch."), T("Termine per Drag & Drop auf einen anderen Tag ziehen; über dem Eselsohr verweilen blättert zur nächsten Woche.")),
+                _ => new SuperTip(T("Monatsansicht"), T("Monatsübersicht links, die Einträge des gewählten Tages rechts."), T("Einmal auf einen Tag klicken zeigt seine Einträge, Doppelklick legt einen Termin an."))
             }
         };
         rb.Checked += (_, _) =>
@@ -228,12 +229,12 @@ public partial class CalendarView : UserControl, ISection
 
         Book.LeftHeader = start.Month == end.Month ? start.ToString("MMMM yyyy")
                         : $"{start:MMMM} / {end:MMMM yyyy}";
-        Book.RightHeader = $"KW {ISOWeek.GetWeekOfYear(start)} · {start:dd.MM.} – {end:dd.MM.yyyy}";
+        Book.RightHeader = F("KW {0} · {1:dd.MM.} – {2:dd.MM.yyyy}", ISOWeek.GetWeekOfYear(start), start, end);
         Book.LeftContent = left;
         Book.RightContent = right;
 
         int count = data.Values.Sum(l => l.Count(e => e.Kind == EntryKind.Appointment && e.Date == (e.OccurrenceStart ?? e.Date).Date));
-        Status($"{count} Termin(e) in Kalenderwoche {ISOWeek.GetWeekOfYear(start)}");
+        Status(F("{0} Termin(e) in Kalenderwoche {1}", count, ISOWeek.GetWeekOfYear(start)));
     }
 
     void RenderDays()
@@ -242,11 +243,11 @@ public partial class CalendarView : UserControl, ISection
         var d2 = d1.AddDays(1);
         var data = CalendarData.Build(d1, d1.AddDays(2));
 
-        Book.LeftHeader = d1.ToString("dddd, d. MMMM yyyy");
-        Book.RightHeader = d2.ToString("dddd, d. MMMM yyyy");
+        Book.LeftHeader = d1.ToString(Fmt("dddd, d. MMMM yyyy"));
+        Book.RightHeader = d2.ToString(Fmt("dddd, d. MMMM yyyy"));
         Book.LeftContent = CreateDayPage(d1, data[d1]);
         Book.RightContent = CreateDayPage(d2, data[d2]);
-        Status($"{data[d1].Count(e => e.Kind == EntryKind.Appointment)} Einträge am {d1:dd.MM.yyyy}");
+        Status(F("{0} Einträge am {1:dd.MM.yyyy}", data[d1].Count(e => e.Kind == EntryKind.Appointment), d1));
     }
 
     void RenderMonth()
@@ -277,12 +278,12 @@ public partial class CalendarView : UserControl, ISection
 
         Book.LeftHeader = first.ToString("MMMM yyyy");
         Book.LeftContent = root;
-        Book.RightHeader = _date.ToString("dddd, d. MMMM yyyy");
+        Book.RightHeader = _date.ToString(Fmt("dddd, d. MMMM yyyy"));
         Book.RightContent = CreateAgenda(_date.Date, data.TryGetValue(_date.Date, out var list) ? list : new List<CalendarEntry>());
 
         int count = data.Where(kv => kv.Key.Month == first.Month)
                         .Sum(kv => kv.Value.Count(e => e.Kind == EntryKind.Appointment && e.Date == (e.OccurrenceStart ?? e.Date).Date));
-        Status($"{count} Termin(e) im {first:MMMM yyyy}");
+        Status(F("{0} Termin(e) im {1:MMMM yyyy}", count, first));
     }
 
     // ------------------------------------------------------------ Bausteine
@@ -321,7 +322,7 @@ public partial class CalendarView : UserControl, ISection
             {
                 CornerRadius = new CornerRadius(3), Padding = new Thickness(5, 0, 5, 1),
                 Margin = new Thickness(8, 0, 0, compact ? 2 : 4), VerticalAlignment = VerticalAlignment.Bottom,
-                Child = new TextBlock { Text = "heute", FontSize = 11, Foreground = Brushes.White }
+                Child = new TextBlock { Text = T("heute"), FontSize = 11, Foreground = Brushes.White }
             };
             badge.SetResourceReference(Border.BackgroundProperty, "SectionAccentBrush");
             header.Children.Add(badge);
@@ -355,7 +356,7 @@ public partial class CalendarView : UserControl, ISection
         var allDayPanel = new DockPanel();
         allDayPanel.Children.Add(new TextBlock
         {
-            Text = "Ganztägig", Width = 62, FontSize = 11, Foreground = Palette.InkSoft,
+            Text = T("Ganztägig"), Width = 62, FontSize = 11, Foreground = Palette.InkSoft,
             VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 3, 0, 0)
         });
         var allDayList = CreateEntryList(allDay);
@@ -435,7 +436,7 @@ public partial class CalendarView : UserControl, ISection
             });
         }
         if (entries.Count > 3)
-            panel.Children.Add(new TextBlock { Text = $"+ {entries.Count - 3} weitere", FontSize = 10, Foreground = Palette.InkSoft });
+            panel.Children.Add(new TextBlock { Text = F("+ {0} weitere", entries.Count - 3), FontSize = 10, Foreground = Palette.InkSoft });
 
         var cell = new Border
         {
@@ -470,8 +471,8 @@ public partial class CalendarView : UserControl, ISection
         var hint = new TextBlock
         {
             Text = entries.Count == 0
-                ? "Keine Einträge. Doppelklick auf die Seite legt einen Termin an."
-                : $"{entries.Count} Eintrag/Einträge",
+                ? T("Keine Einträge. Doppelklick auf die Seite legt einen Termin an.")
+                : F("{0} Eintrag/Einträge", entries.Count),
             Foreground = Palette.InkSoft, FontStyle = FontStyles.Italic, Margin = new Thickness(0, 0, 0, 6)
         };
         DockPanel.SetDock(hint, Dock.Top);
@@ -578,7 +579,7 @@ public partial class CalendarView : UserControl, ISection
         if (!entry.CanMove)
         {
             if (entry.Kind == EntryKind.Appointment && entry.IsRecurring)
-                Status("Serientermine können nicht verschoben werden – bitte im Dialog ändern.");
+                Status(T("Serientermine können nicht verschoben werden – bitte im Dialog ändern."));
             return;
         }
         DragSession.Run((DependencyObject)sender, typeof(CalendarEntry), entry, DragDropEffects.Move);
@@ -590,7 +591,7 @@ public partial class CalendarView : UserControl, ISection
     {
         if (entry.Kind == EntryKind.Holiday)
         {
-            Status(entry.Text + " (Feiertag)");
+            Status(entry.Text + T(" (Feiertag)"));
             return;
         }
         if (Editors.EditEntry(entry)) Render();
@@ -648,7 +649,7 @@ public partial class CalendarView : UserControl, ISection
             a.End = newStart + duration;
             a.LastAlarm = null;
             repo.SaveAppointment(a);
-            Status($"„{a.Title}“ verschoben auf {a.Start:dddd, dd.MM.yyyy}{(a.AllDay ? "" : a.Start.ToString(" HH:mm"))}");
+            Status(F("„{0}“ verschoben auf {1:dddd, dd.MM.yyyy}{2}", a.Title, a.Start, (a.AllDay ? "" : a.Start.ToString(" HH:mm"))));
         }
         else if (entry.Kind == EntryKind.Todo)
         {
@@ -656,7 +657,7 @@ public partial class CalendarView : UserControl, ISection
             if (t == null) return;
             t.DueDate = target.Day.Date;
             repo.SaveTodo(t);
-            Status($"Aufgabe „{t.Title}“ fällig am {target.Day:dd.MM.yyyy}");
+            Status(F("Aufgabe „{0}“ fällig am {1:dd.MM.yyyy}", t.Title, target.Day));
         }
         Render();
     }

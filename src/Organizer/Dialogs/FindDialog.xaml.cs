@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Input;
 using Organizer.Data;
 using Organizer.Services;
+using static Organizer.Services.Loc;
 
 namespace Organizer.Dialogs;
 
@@ -39,7 +40,7 @@ public partial class FindDialog : Window
         {
             var hits = AppServices.Repo.Search(query);
             ResultList.ItemsSource = hits;
-            ResultText.Text = hits.Count == 0 ? "Keine Treffer." : $"{hits.Count} Treffer";
+            ResultText.Text = hits.Count == 0 ? T("Keine Treffer.") : F("{0} Treffer", hits.Count);
             if (hits.Count > 0)
             {
                 ResultList.SelectedIndex = 0;

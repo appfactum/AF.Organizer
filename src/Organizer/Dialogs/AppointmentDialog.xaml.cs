@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using Organizer.Data;
 using Organizer.Services;
+using static Organizer.Services.Loc;
 
 namespace Organizer.Dialogs;
 
@@ -12,20 +13,21 @@ public partial class AppointmentDialog : Window
         public override string ToString() => Label;
     }
 
-    static readonly AlarmOption[] Alarms =
+    // Instanzfelder statt static: werden bei jedem Öffnen in der aktuellen Sprache erzeugt
+    readonly AlarmOption[] Alarms =
     [
-        new(-1, "Keine"),
-        new(0, "Zu Beginn"),
-        new(5, "5 Minuten vorher"),
-        new(10, "10 Minuten vorher"),
-        new(15, "15 Minuten vorher"),
-        new(30, "30 Minuten vorher"),
-        new(60, "1 Stunde vorher"),
-        new(120, "2 Stunden vorher"),
-        new(1440, "1 Tag vorher"),
+        new(-1, T("Keine")),
+        new(0, T("Zu Beginn")),
+        new(5, T("5 Minuten vorher")),
+        new(10, T("10 Minuten vorher")),
+        new(15, T("15 Minuten vorher")),
+        new(30, T("30 Minuten vorher")),
+        new(60, T("1 Stunde vorher")),
+        new(120, T("2 Stunden vorher")),
+        new(1440, T("1 Tag vorher")),
     ];
 
-    static readonly string[] Repeats = ["Keine", "Täglich", "Wöchentlich", "Monatlich", "Jährlich"];
+    readonly string[] Repeats = [T("Keine"), T("Täglich"), T("Wöchentlich"), T("Monatlich"), T("Jährlich")];
 
     readonly Appointment _appointment;
     readonly bool _ready;
@@ -35,7 +37,7 @@ public partial class AppointmentDialog : Window
     {
         InitializeComponent();
         _appointment = appointment;
-        Title = appointment.Id == 0 ? "Neuer Termin" : "Termin bearbeiten";
+        Title = appointment.Id == 0 ? T("Neuer Termin") : T("Termin bearbeiten");
 
         TitleBox.Text = appointment.Title;
         StartDate.SelectedDate = appointment.Start.Date;
@@ -44,8 +46,8 @@ public partial class AppointmentDialog : Window
         EndTime.Text = appointment.End.ToString("HH:mm");
         AllDayBox.IsChecked = appointment.AllDay;
         LocationBox.Text = appointment.Location;
-        CategoryBox.ItemsSource = Categories.Names;
-        CategoryBox.Text = appointment.Category;
+        CategoryBox.ItemsSource = DisplayList(Categories.Names);
+        CategoryBox.Text = Display(appointment.Category);
         AlarmBox.ItemsSource = Alarms;
         AlarmBox.SelectedItem = Alarms.FirstOrDefault(a => a.Minutes == appointment.AlarmMinutes) ?? Alarms[0];
         RepeatBox.ItemsSource = Repeats;
@@ -92,13 +94,13 @@ public partial class AppointmentDialog : Window
     {
         if (string.IsNullOrWhiteSpace(TitleBox.Text))
         {
-            Ui.Warn(this, "Bitte einen Titel eingeben.");
+            Ui.Warn(this, T("Bitte einen Titel eingeben."));
             TitleBox.Focus();
             return;
         }
         if (StartDate.SelectedDate is not DateTime startDay)
         {
-            Ui.Warn(this, "Bitte ein Beginndatum wählen.");
+            Ui.Warn(this, T("Bitte ein Beginndatum wählen."));
             return;
         }
         var endDay = EndDate.SelectedDate ?? startDay;
@@ -114,13 +116,13 @@ public partial class AppointmentDialog : Window
         {
             if (!Dates.TryParseTime(StartTime.Text, out var startTime))
             {
-                Ui.Warn(this, "Die Beginnzeit ist ungültig (Beispiel: 9:30).");
+                Ui.Warn(this, T("Die Beginnzeit ist ungültig (Beispiel: 9:30)."));
                 StartTime.Focus();
                 return;
             }
             if (!Dates.TryParseTime(EndTime.Text, out var endTime))
             {
-                Ui.Warn(this, "Die Endzeit ist ungültig (Beispiel: 10:30).");
+                Ui.Warn(this, T("Die Endzeit ist ungültig (Beispiel: 10:30)."));
                 EndTime.Focus();
                 return;
             }
@@ -130,7 +132,7 @@ public partial class AppointmentDialog : Window
 
         if (end < start)
         {
-            Ui.Warn(this, "Das Ende liegt vor dem Beginn.");
+            Ui.Warn(this, T("Das Ende liegt vor dem Beginn."));
             return;
         }
 
@@ -138,7 +140,7 @@ public partial class AppointmentDialog : Window
         var until = repeat == RepeatKind.None ? null : RepeatUntil.SelectedDate?.Date;
         if (until is DateTime u && u < start.Date)
         {
-            Ui.Warn(this, "Das Ende der Wiederholung liegt vor dem ersten Termin.");
+            Ui.Warn(this, T("Das Ende der Wiederholung liegt vor dem ersten Termin."));
             return;
         }
 
@@ -151,7 +153,7 @@ public partial class AppointmentDialog : Window
         _appointment.End = end;
         _appointment.AllDay = allDay;
         _appointment.Location = LocationBox.Text.Trim();
-        _appointment.Category = CategoryBox.Text.Trim();
+        _appointment.Category = Stored(CategoryBox.Text, Categories.Names);
         _appointment.AlarmMinutes = alarm;
         _appointment.Repeat = repeat;
         _appointment.RepeatUntil = until;

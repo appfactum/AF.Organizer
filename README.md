@@ -292,6 +292,32 @@ src/Organizer/
 tools/Get-FirebirdEmbedded.ps1
 ```
 
+## Sprache (Deutsch / Englisch)
+
+Die Oberfläche gibt es auf Deutsch und Englisch. Umgeschaltet wird über die Schaltfläche mit dem
+Globus und dem Kürzel **DE**/**EN** rechts in der Titelleiste, direkt vor den Systemschaltflächen
+(Hauptfenster und Startdialog). Der Wechsel wirkt sofort – Menüs, Register, Ansichten, Dialoge,
+Supertooltips, Meldungen und Datumsformate (Deutsch: `de-DE`, Englisch: `en-GB`, Montag als
+Wochenbeginn) – und wird in `%APPDATA%\Organizer\settings.json` (`Language`) gespeichert.
+Beim allerersten Start gilt die Sprache von Windows (Deutsch, sonst Englisch).
+
+| Baustein | Aufgabe |
+| --- | --- |
+| `Services/Loc.cs` | Sprache, Kultur, `T("…")` (übersetzen), `F("…{0}…", …)` (übersetzen und formatieren), `Fmt("dd.MM.yyyy")` (Datumsmuster), `Keys("Strg+N")` (Tastennamen) |
+| `Services/Strings.cs` | englische Übersetzungen; **Schlüssel ist der deutsche Text** – fehlt eine Übersetzung, erscheint der deutsche Text |
+| `{l:T 'Text'}` in XAML | übersetzter Text, der beim Umschalten mitwechselt (`xmlns:l="clr-namespace:Organizer.Services"`) |
+| `{c:Tip …}` / `SuperTip` | Supertooltips übersetzen sich selbst |
+
+**Gespeicherte Werte bleiben deutsch:** Kategorien (Termine, Aufgaben, Adressen, Jahrestage) und die
+Kennzeichnungen im Planer werden in der Datenbank weiterhin deutsch abgelegt und nur bei der Anzeige
+übersetzt (`Loc.Display` / `Loc.Stored`). Dadurch bleiben Organizer-Dateien und `.orgx`-Austauschdateien
+zwischen deutschen und englischen Installationen voll kompatibel. Eigene Kategorien bleiben, wie eingegeben.
+Beispieleinträge einer neuen Datei werden in der gerade eingestellten Sprache angelegt.
+
+**Neue Texte:** im Code mit `T("…")` bzw. `F("…", …)` umschließen, in XAML `{l:T '…'}` verwenden und die
+englische Fassung in `Services/Strings.cs` ergänzen (Platzhalter `{0}` und Datumsmuster in englischer
+Schreibweise, z. B. `{0:dd/MM/yyyy}`).
+
 ## Hinweise
 
 - Start: Bei jedem Start fragt ein Dialog, mit welcher Organizer-Datei gearbeitet werden soll –

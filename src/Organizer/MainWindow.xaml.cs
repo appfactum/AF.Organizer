@@ -11,6 +11,7 @@ using Organizer.Data;
 using Organizer.Dialogs;
 using Organizer.Services;
 using Organizer.Views;
+using static Organizer.Services.Loc;
 
 namespace Organizer;
 
@@ -50,6 +51,22 @@ public partial class MainWindow : Window
         DragSession.Ended += () => _hoverSwitchPoint = null;
 
         Loaded += (_, _) => Dispatcher.Post(() => AlarmService.Check(this), DispatcherPriority.ApplicationIdle);
+
+        // Sprachumschaltung (Titelleiste): im Code aufgebaute Oberfläche in der neuen Sprache neu erzeugen
+        Loc.LanguageChanged += (_, _) => RebuildForLanguage();
+    }
+
+    /// <summary>
+    /// Nach einem Sprachwechsel: Bereiche (Ansichten mit Werkzeugleisten), Register, Ansicht-Menü,
+    /// Kopfzeile und Kennwortstatus neu aufbauen. XAML-Texte und Supertooltips wechseln von selbst.
+    /// </summary>
+    void RebuildForLanguage()
+    {
+        foreach (var section in _sections.Values) section.Flush();
+        _sections.Clear();
+        BuildViewMenu();
+        ShowSection(_current);
+        UpdateHeaderInfo();
     }
 
     ISection Current => GetSection(_current);
@@ -86,7 +103,7 @@ public partial class MainWindow : Window
         SectionHost.Content = section;
         SectionToolbarHost.Content = section.Toolbar;
         SectionTitle.Text = info.Title;
-        Title = $"Organizer – {info.Title}";
+        Title = F("Organizer – {0}", info.Title);
         StatusText.Text = "";
         BuildTabs();
         section.Refresh();
@@ -110,7 +127,7 @@ public partial class MainWindow : Window
                 Background = Palette.FromHex(info.TabColor),
                 Style = (Style)FindResource(left ? "SectionTabLeft" : "SectionTabRight"),
                 ToolTip = new SuperTip(info.Title, SectionDescription(info.Kind),
-                    "Beim Ziehen eines Verknüpfungspunkts kurz auf dem Register verweilen, um den Bereich zu wechseln.",
+                    T("Beim Ziehen eines Verknüpfungspunkts kurz auf dem Register verweilen, um den Bereich zu wechseln."),
                     $"Strg+{(int)info.Kind + 1}")
             };
             if (info.Kind == _current)
@@ -136,12 +153,12 @@ public partial class MainWindow : Window
 
     static string SectionDescription(SectionKind kind) => kind switch
     {
-        SectionKind.Calendar => "Termine in Tages-, Wochen- und Monatsansicht, mit Feiertagen, Jahrestagen, Geburtstagen und fälligen Aufgaben.",
-        SectionKind.Todo => "Aufgabenliste mit Fälligkeit, Priorität und Kategorie; erledigte Aufgaben auf der rechten Seite.",
-        SectionKind.Contacts => "Adressbuch mit Karteikarten und Buchstabenregister A–Z.",
-        SectionKind.Planner => "Jahresübersicht für längere Zeiträume wie Urlaub, Reisen, Konferenzen oder Projekte.",
-        SectionKind.Notepad => "Notizbuch mit Inhaltsverzeichnis und linierten Seiten, die automatisch gespeichert werden.",
-        SectionKind.Anniversary => "Jährlich wiederkehrende Ereignisse und Geburtstage, Monat für Monat.",
+        SectionKind.Calendar => T("Termine in Tages-, Wochen- und Monatsansicht, mit Feiertagen, Jahrestagen, Geburtstagen und fälligen Aufgaben."),
+        SectionKind.Todo => T("Aufgabenliste mit Fälligkeit, Priorität und Kategorie; erledigte Aufgaben auf der rechten Seite."),
+        SectionKind.Contacts => T("Adressbuch mit Karteikarten und Buchstabenregister A–Z."),
+        SectionKind.Planner => T("Jahresübersicht für längere Zeiträume wie Urlaub, Reisen, Konferenzen oder Projekte."),
+        SectionKind.Notepad => T("Notizbuch mit Inhaltsverzeichnis und linierten Seiten, die automatisch gespeichert werden."),
+        SectionKind.Anniversary => T("Jährlich wiederkehrende Ereignisse und Geburtstage, Monat für Monat."),
         _ => ""
     };
 
@@ -151,12 +168,12 @@ public partial class MainWindow : Window
         foreach (var info in SectionCatalog.All)
         {
             var kind = info.Kind;
-            var item = new MenuItem { Header = info.Title, InputGestureText = $"Strg+{(int)kind + 1}" };
+            var item = new MenuItem { Header = info.Title, InputGestureText = Keys($"Strg+{(int)kind + 1}") };
             item.Click += (_, _) => ShowSection(kind);
             ViewMenu.Items.Add(item);
         }
         ViewMenu.Items.Add(new Separator());
-        var today = new MenuItem { Header = "_Heute", InputGestureText = "Strg+T" };
+        var today = new MenuItem { Header = T("_Heute"), InputGestureText = Keys("Strg+T") };
         today.Click += (_, _) => Current.GoToday();
         ViewMenu.Items.Add(today);
     }
@@ -188,7 +205,7 @@ public partial class MainWindow : Window
 
     void UpdateHeaderInfo()
     {
-        TodayText.Text = DateTime.Now.ToString("dddd, d. MMMM yyyy");
+        TodayText.Text = DateTime.Now.ToString(Fmt("dddd, d. MMMM yyyy"));
         DbText.Text = AppServices.Db?.FilePath ?? "";
         UpdatePasswordStatus();
     }
@@ -280,8 +297,8 @@ public partial class MainWindow : Window
     {
         var dialog = new SaveFileDialog
         {
-            Title = "Neue Organizer-Datei anlegen",
-            Filter = "Organizer-Datei (*.fdb)|*.fdb",
+            Title = T("Neue Organizer-Datei anlegen"),
+            Filter = T("Organizer-Datei (*.fdb)|*.fdb"),
             DefaultExt = ".fdb",
             FileName = "Organizer.fdb",
             OverwritePrompt = false
@@ -289,7 +306,7 @@ public partial class MainWindow : Window
         if (dialog.ShowDialog(this) != true) return;
         if (File.Exists(dialog.FileName))
         {
-            MessageBox.Show(this, "Diese Datei existiert bereits. Bitte „Öffnen…“ verwenden oder einen anderen Namen wählen.",
+            MessageBox.Show(this, T("Diese Datei existiert bereits. Bitte „Öffnen…“ verwenden oder einen anderen Namen wählen."),
                 "Organizer", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -300,8 +317,8 @@ public partial class MainWindow : Window
     {
         var dialog = new OpenFileDialog
         {
-            Title = "Organizer-Datei öffnen",
-            Filter = "Organizer-Datei (*.fdb)|*.fdb|Alle Dateien (*.*)|*.*",
+            Title = T("Organizer-Datei öffnen"),
+            Filter = T("Organizer-Datei (*.fdb)|*.fdb|Alle Dateien (*.*)|*.*"),
             CheckFileExists = true
         };
         if (dialog.ShowDialog(this) == true) SwitchDatabase(dialog.FileName);
@@ -322,7 +339,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, $"Die Datei konnte nicht geöffnet werden:\n\n{Database.Describe(ex, path)}", "Organizer",
+            MessageBox.Show(this, F("Die Datei konnte nicht geöffnet werden:\n\n{0}", Database.Describe(ex, path)), T("Organizer"),
                 MessageBoxButton.OK, MessageBoxImage.Error);
             return;
         }
@@ -349,8 +366,8 @@ public partial class MainWindow : Window
         PasswordService.SetPassword(repo, dialog.Password);
         UpdatePasswordStatus();
         StatusText.Text = dialog.Password == null
-            ? "Kennwortschutz entfernt – die Datei kann ohne Kennwort geöffnet werden."
-            : isProtected ? "Kennwort geändert." : "Kennwort festgelegt – die Datei wird künftig erst nach Eingabe geöffnet.";
+            ? T("Kennwortschutz entfernt – die Datei kann ohne Kennwort geöffnet werden.")
+            : isProtected ? T("Kennwort geändert.") : T("Kennwort festgelegt – die Datei wird künftig erst nach Eingabe geöffnet.");
     }
 
     /// <summary>Zeigt in der Statuszeile, ob die geöffnete Datei kennwortgeschützt ist.</summary>
@@ -362,14 +379,14 @@ public partial class MainWindow : Window
 
         PasswordIcon.Text = isProtected ? "\uE72E" : "\uE785";
         PasswordIcon.Foreground = Palette.FromHex(isProtected ? "#4E8A2E" : "#C06A22");
-        PasswordLabel.Text = isProtected ? "Kennwortgeschützt" : "Kein Kennwort";
+        PasswordLabel.Text = isProtected ? T("Kennwortgeschützt") : T("Kein Kennwort");
         PasswordButton.ToolTip = isProtected
-            ? new SuperTip("Kennwortgeschützt",
-                "Diese Organizer-Datei wird erst nach Eingabe des Kennworts geöffnet.",
-                "Klicken, um das Kennwort zu ändern oder den Schutz zu entfernen.")
-            : new SuperTip("Kein Kennwort",
-                "Diese Organizer-Datei kann ohne Kennwort geöffnet werden.",
-                "Klicken, um ein Kennwort festzulegen.");
+            ? new SuperTip(T("Kennwortgeschützt"),
+                T("Diese Organizer-Datei wird erst nach Eingabe des Kennworts geöffnet."),
+                T("Klicken, um das Kennwort zu ändern oder den Schutz zu entfernen."))
+            : new SuperTip(T("Kein Kennwort"),
+                T("Diese Organizer-Datei kann ohne Kennwort geöffnet werden."),
+                T("Klicken, um ein Kennwort festzulegen."));
     }
 
     void Backup_Click(object sender, RoutedEventArgs e)
@@ -378,15 +395,15 @@ public partial class MainWindow : Window
         var source = AppServices.Db.FilePath;
         var dialog = new SaveFileDialog
         {
-            Title = "Sicherungskopie speichern",
-            Filter = "Organizer-Datei (*.fdb)|*.fdb",
+            Title = T("Sicherungskopie speichern"),
+            Filter = T("Organizer-Datei (*.fdb)|*.fdb"),
             DefaultExt = ".fdb",
             FileName = $"{Path.GetFileNameWithoutExtension(source)}_{DateTime.Now:yyyyMMdd_HHmm}.fdb"
         };
         if (dialog.ShowDialog(this) != true) return;
         if (string.Equals(Path.GetFullPath(dialog.FileName), source, StringComparison.OrdinalIgnoreCase))
         {
-            MessageBox.Show(this, "Die Sicherung kann nicht über die geöffnete Datei geschrieben werden.", "Organizer");
+            MessageBox.Show(this, T("Die Sicherung kann nicht über die geöffnete Datei geschrieben werden."), T("Organizer"));
             return;
         }
 
@@ -395,11 +412,11 @@ public partial class MainWindow : Window
             // Alle Verbindungen schließen, damit die Datei konsistent kopiert wird
             Database.ReleaseAll();
             File.Copy(source, dialog.FileName, overwrite: true);
-            StatusText.Text = $"Sicherungskopie gespeichert: {dialog.FileName}";
+            StatusText.Text = F("Sicherungskopie gespeichert: {0}", dialog.FileName);
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, $"Die Sicherung ist fehlgeschlagen:\n\n{ex.Message}", "Organizer",
+            MessageBox.Show(this, F("Die Sicherung ist fehlgeschlagen:\n\n{0}", ex.Message), T("Organizer"),
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
@@ -423,8 +440,8 @@ public partial class MainWindow : Window
         {
             var open = new OpenFileDialog
             {
-                Title = "Austauschdatei importieren",
-                Filter = ExchangeService.FileFilter + "|Alle Dateien (*.*)|*.*",
+                Title = T("Austauschdatei importieren"),
+                Filter = ExchangeService.FileFilter + T("|Alle Dateien (*.*)|*.*"),
                 CheckFileExists = true
             };
             if (open.ShowDialog(this) != true) return;
@@ -438,7 +455,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, ex.Message, "Importieren", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, ex.Message, T("Importieren"), MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
@@ -448,10 +465,10 @@ public partial class MainWindow : Window
         LinkService.Invalidate();
         _sections.Clear();          // alle Bereiche mit den importierten Daten neu aufbauen
         ShowSection(_current);
-        StatusText.Text = $"Import: {result.TotalAdded} neu, {result.TotalUpdated} aktualisiert, {result.TotalSkipped} unverändert" +
-                          (result.LinksAdded > 0 ? $", {result.LinksAdded} Verknüpfungen" : "") +
-                          (result.TotalFailed > 0 ? $", {result.TotalFailed} fehlerhaft" : "");
-        MessageBox.Show(this, result.Summary, "Import abgeschlossen", MessageBoxButton.OK,
+        StatusText.Text = F("Import: {0} neu, {1} aktualisiert, {2} unverändert", result.TotalAdded, result.TotalUpdated, result.TotalSkipped) +
+                          (result.LinksAdded > 0 ? F(", {0} Verknüpfungen", result.LinksAdded) : "") +
+                          (result.TotalFailed > 0 ? F(", {0} fehlerhaft", result.TotalFailed) : "");
+        MessageBox.Show(this, result.Summary, T("Import abgeschlossen"), MessageBoxButton.OK,
             result.TotalFailed > 0 ? MessageBoxImage.Warning : MessageBoxImage.Information);
     }
 
@@ -459,7 +476,7 @@ public partial class MainWindow : Window
     {
         var dialog = new SaveFileDialog
         {
-            Title = "Adressen exportieren",
+            Title = T("Adressen exportieren"),
             Filter = "vCard (*.vcf)|*.vcf",
             DefaultExt = ".vcf",
             FileName = "Adressen.vcf"
@@ -467,26 +484,14 @@ public partial class MainWindow : Window
         if (dialog.ShowDialog(this) != true) return;
         var contacts = AppServices.Repo.GetContacts();
         VCardExporter.Export(contacts, dialog.FileName);
-        StatusText.Text = $"{contacts.Count} Adressen exportiert nach {dialog.FileName}";
+        StatusText.Text = F("{0} Adressen exportiert nach {1}", contacts.Count, dialog.FileName);
     }
 
     void Shortcuts_Click(object sender, RoutedEventArgs e)
     {
         MessageBox.Show(this,
-            "Strg+1 … Strg+6\tRegister wechseln\n" +
-            "Strg+N\t\tNeuer Eintrag\n" +
-            "F2 / Doppelklick\tBearbeiten\n" +
-            "Entf\t\tLöschen\n" +
-            "Strg+F\t\tSuchen\n" +
-            "Strg+E / Strg+I\tBereiche exportieren / importieren\n" +
-            "Strg+T\t\tHeute\n" +
-            "Bild↑ / Bild↓\tBlättern\n\n" +
-            "Kalender: Termine per Drag & Drop verschieben.\n" +
-            "Planer: Zeitraum mit gedrückter Maustaste markieren.\n\n" +
-            "Verknüpfen: Kettensymbol eines Eintrags auf das Kettensymbol eines anderen ziehen.\n" +
-            "Beim Ziehen auf Registern/Eselsohren verweilen = umblättern.\n" +
-            "Klick auf das Kettensymbol = verknüpfte Einträge anzeigen und dorthin springen.",
-            "Tastenkürzel", MessageBoxButton.OK, MessageBoxImage.Information);
+            T("Strg+1 … Strg+6\tRegister wechseln\nStrg+N\t\tNeuer Eintrag\nF2 / Doppelklick\tBearbeiten\nEntf\t\tLöschen\nStrg+F\t\tSuchen\nStrg+E / Strg+I\tBereiche exportieren / importieren\nStrg+T\t\tHeute\nBild↑ / Bild↓\tBlättern\n\nKalender: Termine per Drag & Drop verschieben.\nPlaner: Zeitraum mit gedrückter Maustaste markieren.\n\nVerknüpfen: Kettensymbol eines Eintrags auf das Kettensymbol eines anderen ziehen.\nBeim Ziehen auf Registern/Eselsohren verweilen = umblättern.\nKlick auf das Kettensymbol = verknüpfte Einträge anzeigen und dorthin springen."),
+            T("Tastenkürzel"), MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     void About_Click(object sender, RoutedEventArgs e) => AboutWindow.ShowFor(this);

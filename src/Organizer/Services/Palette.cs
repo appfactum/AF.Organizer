@@ -1,4 +1,5 @@
 using System.Windows.Media;
+using static Organizer.Services.Loc;
 
 namespace Organizer.Services;
 
@@ -50,10 +51,10 @@ public static class Palette
 
     public static string PriorityName(int priority) => priority switch
     {
-        1 => "Hoch",
-        2 => "Mittel",
-        3 => "Niedrig",
-        _ => "Keine"
+        1 => T("Hoch"),
+        2 => T("Mittel"),
+        3 => T("Niedrig"),
+        _ => T("Keine")
     };
 }
 
@@ -81,6 +82,11 @@ public static class Categories
 public sealed record PlannerKey(string Name, Brush Brush)
 {
     public bool IsCustom => PlannerKeys.IsCustom(Name);
+
+    /// <summary>Anzeigename in der aktuellen Sprache (gespeichert wird <see cref="Name"/>, deutsch).</summary>
+    public string DisplayName => Loc.T(Name);
+
+    public override string ToString() => DisplayName;
 }
 
 public static class PlannerKeys

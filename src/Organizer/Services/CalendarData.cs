@@ -1,5 +1,6 @@
 using System.Windows.Media;
 using Organizer.Data;
+using static Organizer.Services.Loc;
 
 namespace Organizer.Services;
 
@@ -78,12 +79,12 @@ public static class CalendarData
             {
                 var date = Anniversary.DateIn(y, a.Month, a.Day);
                 if (!result.TryGetValue(date, out var list)) continue;
-                string suffix = a.Year is int since && since < y ? $" ({y - since}.)" : "";
+                string suffix = a.Year is int since && since < y ? F(" ({0}.)", y - since) : "";
                 list.Add(new CalendarEntry
                 {
                     Kind = EntryKind.Anniversary, Id = a.Id, Date = date,
                     Text = "★ " + a.Title + suffix,
-                    ToolTip = $"{a.Category}: {a.Title}{suffix}",
+                    ToolTip = $"{Loc.Display(a.Category)}: {a.Title}{suffix}",
                     Brush = AnniversaryCategories.BrushFor(a.Category), SortGroup = 1
                 });
             }
@@ -103,7 +104,7 @@ public static class CalendarData
                 {
                     Kind = EntryKind.Birthday, Id = c.Id, Date = date,
                     Text = $"🎂 {name}{age}",
-                    ToolTip = $"Geburtstag {name}{age}",
+                    ToolTip = F("Geburtstag {0}{1}", name, age),
                     Brush = Palette.Birthday, SortGroup = 1
                 });
             }
@@ -124,12 +125,12 @@ public static class CalendarData
                     if (a.IsRecurring) text = "↻ " + text;
                     var end = occ + a.Duration;
                     string when = a.AllDay
-                        ? (lastDay > occ.Date ? $"{occ:dd.MM.} – {lastDay:dd.MM.yyyy}, ganztägig" : "ganztägig")
-                        : $"{occ:dd.MM. HH:mm} – {(end.Date == occ.Date ? end.ToString("HH:mm") : end.ToString("dd.MM. HH:mm"))}";
+                        ? (lastDay > occ.Date ? F("{0:dd.MM.} – {1:dd.MM.yyyy}, ganztägig", occ, lastDay) : T("ganztägig"))
+                        : F("{0:dd.MM. HH:mm} – {1}", occ, (end.Date == occ.Date ? end.ToString("HH:mm") : end.ToString(Loc.Fmt("dd.MM. HH:mm"))));
                     var tip = new List<string> { a.Title, when };
-                    if (!string.IsNullOrWhiteSpace(a.Location)) tip.Add("Ort: " + a.Location);
-                    if (!string.IsNullOrWhiteSpace(a.Category)) tip.Add("Kategorie: " + a.Category);
-                    if (a.AlarmMinutes >= 0) tip.Add("⏰ Erinnerung aktiv");
+                    if (!string.IsNullOrWhiteSpace(a.Location)) tip.Add(T("Ort: ") + a.Location);
+                    if (!string.IsNullOrWhiteSpace(a.Category)) tip.Add(T("Kategorie: ") + Loc.Display(a.Category));
+                    if (a.AlarmMinutes >= 0) tip.Add(T("⏰ Erinnerung aktiv"));
                     if (!string.IsNullOrWhiteSpace(a.Notes)) tip.Add(a.Notes.Trim());
 
                     list.Add(new CalendarEntry
@@ -173,7 +174,7 @@ public static class CalendarData
     static CalendarEntry TodoEntry(TodoItem t, DateTime day, bool overdue) => new()
     {
         Kind = EntryKind.Todo, Id = t.Id, Date = day,
-        Text = "☐ " + t.Title + (overdue ? $" (fällig {t.DueDate:dd.MM.})" : ""),
+        Text = "☐ " + t.Title + (overdue ? F(" (fällig {0:dd.MM.})", t.DueDate) : ""),
         ToolTip = t.ToolTipText,
         Brush = t.Priority > 0 ? Palette.PriorityBrush(t.Priority) : Palette.Todo,
         TextBrush = overdue ? Palette.Overdue : Palette.Ink,

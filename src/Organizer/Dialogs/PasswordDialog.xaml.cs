@@ -1,5 +1,6 @@
 using System.IO;
 using System.Windows;
+using static Organizer.Services.Loc;
 
 namespace Organizer.Dialogs;
 
@@ -46,38 +47,37 @@ public partial class PasswordDialog : Window
         switch (mode)
         {
             case PasswordDialogMode.Verify:
-                Title = "Kennwort erforderlich";
-                HeadingText.Text = "Diese Organizer-Datei ist kennwortgeschützt.";
+                Title = T("Kennwort erforderlich");
+                HeadingText.Text = T("Diese Organizer-Datei ist kennwortgeschützt.");
                 InfoText.Text = filePath;
-                CurrentLabel.Text = "Kennwort";
+                CurrentLabel.Text = T("Kennwort");
                 ShowNewRows(false);
-                OkButton.Content = "Öffnen";
+                OkButton.Content = T("Öffnen");
                 break;
 
             case PasswordDialogMode.Create:
-                Title = "Kennwort festlegen";
-                HeadingText.Text = $"Kennwort für „{fileName}“ festlegen?";
-                InfoText.Text = "Optional: Mit einem Kennwort wird die Datei nur nach dessen Eingabe geöffnet. " +
-                                "Sie können es später jederzeit über die Statuszeile ändern.";
+                Title = T("Kennwort festlegen");
+                HeadingText.Text = F("Kennwort für „{0}“ festlegen?", fileName);
+                InfoText.Text = T("Optional: Mit einem Kennwort wird die Datei nur nach dessen Eingabe geöffnet. Sie können es später jederzeit über die Statuszeile ändern.");
                 ShowCurrentRow(false);
-                HintText.Text = "Beide Felder leer lassen, um die Datei ohne Kennwort zu verwenden.";
-                OkButton.Content = "Übernehmen";
-                CancelButton.Content = "Ohne Kennwort";
+                HintText.Text = T("Beide Felder leer lassen, um die Datei ohne Kennwort zu verwenden.");
+                OkButton.Content = T("Übernehmen");
+                CancelButton.Content = T("Ohne Kennwort");
                 break;
 
             default:
-                Title = "Kennwort ändern";
+                Title = T("Kennwort ändern");
                 HeadingText.Text = isProtected
-                    ? $"Kennwort für „{fileName}“ ändern oder entfernen"
-                    : $"Kennwort für „{fileName}“ festlegen";
+                    ? F("Kennwort für „{0}“ ändern oder entfernen", fileName)
+                    : F("Kennwort für „{0}“ festlegen", fileName);
                 InfoText.Text = isProtected
-                    ? "Geben Sie zur Bestätigung zuerst das aktuelle Kennwort ein."
-                    : "Die Datei ist derzeit nicht geschützt.";
+                    ? T("Geben Sie zur Bestätigung zuerst das aktuelle Kennwort ein.")
+                    : T("Die Datei ist derzeit nicht geschützt.");
                 ShowCurrentRow(isProtected);
                 HintText.Text = isProtected
-                    ? "Neues Kennwort leer lassen, um den Kennwortschutz zu entfernen."
-                    : $"Mindestens {MinLength} Zeichen.";
-                OkButton.Content = "Übernehmen";
+                    ? T("Neues Kennwort leer lassen, um den Kennwortschutz zu entfernen.")
+                    : F("Mindestens {0} Zeichen.", MinLength);
+                OkButton.Content = T("Übernehmen");
                 if (!isProtected) HeadIcon.Text = "";
                 break;
         }
@@ -132,12 +132,12 @@ public partial class PasswordDialog : Window
         if (_failedAttempts >= MaxAttempts)
         {
             TooManyAttempts = true;
-            MessageBox.Show(this, "Das Kennwort wurde zu oft falsch eingegeben.", Title,
+            MessageBox.Show(this, T("Das Kennwort wurde zu oft falsch eingegeben."), Title,
                 MessageBoxButton.OK, MessageBoxImage.Warning);
             DialogResult = false;
             return false;
         }
-        ShowError($"Das Kennwort ist falsch. (Versuch {_failedAttempts} von {MaxAttempts})");
+        ShowError(F("Das Kennwort ist falsch. (Versuch {0} von {1})", _failedAttempts, MaxAttempts));
         return false;
     }
 
@@ -152,7 +152,7 @@ public partial class PasswordDialog : Window
         {
             if (_mode == PasswordDialogMode.Change && !_isProtected)
             {
-                ShowError("Bitte ein Kennwort eingeben.");
+                ShowError(T("Bitte ein Kennwort eingeben."));
                 NewBox.Focus();
                 return false;
             }
@@ -160,14 +160,14 @@ public partial class PasswordDialog : Window
         }
         if (first != second)
         {
-            ShowError("Die beiden Kennwörter stimmen nicht überein.");
+            ShowError(T("Die beiden Kennwörter stimmen nicht überein."));
             ConfirmBox.Clear();
             ConfirmBox.Focus();
             return false;
         }
         if (first.Length < MinLength)
         {
-            ShowError($"Das Kennwort muss mindestens {MinLength} Zeichen lang sein.");
+            ShowError(F("Das Kennwort muss mindestens {0} Zeichen lang sein.", MinLength));
             NewBox.Focus();
             return false;
         }
@@ -195,7 +195,7 @@ public partial class PasswordDialog : Window
                 if (_isProtected && !CheckCurrent()) return;
                 if (!TryGetNewPassword(out var changed)) return;
                 if (_isProtected && changed == null &&
-                    MessageBox.Show(this, "Soll der Kennwortschutz wirklich entfernt werden?", Title,
+                    MessageBox.Show(this, T("Soll der Kennwortschutz wirklich entfernt werden?"), Title,
                         MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
                     return;
                 Password = changed;

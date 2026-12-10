@@ -33,12 +33,13 @@ public static class Holidays
         }
     }
 
+    /// <summary>Name des Feiertags in der aktuellen Oberflächensprache, oder null.</summary>
     public static string? NameOf(DateTime date)
-        => For(date.Year).TryGetValue(date.Date, out var name) ? name : null;
+        => For(date.Year).TryGetValue(date.Date, out var name) ? Loc.T(name) : null;
 
     /// <summary>Gesetzlicher Feiertag (Heiligabend/Silvester zählen nicht).</summary>
     public static bool IsHoliday(DateTime date)
-        => NameOf(date) is string n && n != "Heiligabend" && n != "Silvester";
+        => For(date.Year).TryGetValue(date.Date, out var n) && n != "Heiligabend" && n != "Silvester";
 
     /// <summary>Gaußsche Osterformel (gregorianisch).</summary>
     public static DateTime EasterSunday(int year)

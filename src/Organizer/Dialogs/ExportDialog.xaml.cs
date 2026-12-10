@@ -5,6 +5,7 @@ using System.Windows.Input;
 using Microsoft.Win32;
 using Organizer.Data;
 using Organizer.Services;
+using static Organizer.Services.Loc;
 
 namespace Organizer.Dialogs;
 
@@ -67,14 +68,14 @@ public partial class ExportDialog : Window
     {
         var (one, many) = kind switch
         {
-            SectionKind.Calendar => ("Termin", "Termine"),
-            SectionKind.Todo => ("Aufgabe", "Aufgaben"),
-            SectionKind.Contacts => ("Adresse", "Adressen"),
-            SectionKind.Planner => ("Zeitraum", "Zeiträume"),
-            SectionKind.Notepad => ("Seite", "Seiten"),
-            _ => ("Jahrestag", "Jahrestage")
+            SectionKind.Calendar => (T("Termin"), T("Termine")),
+            SectionKind.Todo => (T("Aufgabe"), T("Aufgaben")),
+            SectionKind.Contacts => (T("Adresse"), T("Adressen")),
+            SectionKind.Planner => (T("Zeitraum"), T("Zeiträume")),
+            SectionKind.Notepad => (T("Seite"), T("Seiten")),
+            _ => (T("Jahrestag"), T("Jahrestage"))
         };
-        return count == 0 ? "keine Einträge" : $"{count} {(count == 1 ? one : many)}";
+        return count == 0 ? T("keine Einträge") : $"{count} {(count == 1 ? one : many)}";
     }
 
     List<SectionKind> Selected => _boxes.Where(kv => kv.Value.IsChecked == true).Select(kv => kv.Key).ToList();
@@ -82,7 +83,7 @@ public partial class ExportDialog : Window
     void UpdateTotal()
     {
         int total = Selected.Sum(k => _counts[k]);
-        TotalText.Text = total == 0 ? "" : $"{total} Einträge ausgewählt";
+        TotalText.Text = total == 0 ? "" : F("{0} Einträge ausgewählt", total);
     }
 
     void All_Click(object sender, RoutedEventArgs e)
@@ -100,7 +101,7 @@ public partial class ExportDialog : Window
         var sections = Selected;
         if (sections.Count == 0)
         {
-            Ui.Warn(this, "Bitte mindestens einen Bereich auswählen.");
+            Ui.Warn(this, T("Bitte mindestens einen Bereich auswählen."));
             return;
         }
 
@@ -108,7 +109,7 @@ public partial class ExportDialog : Window
         var part = sections.Count == 1 ? SectionCatalog.Get(sections[0]).Title : "Export";
         var dialog = new SaveFileDialog
         {
-            Title = "Austauschdatei speichern",
+            Title = T("Austauschdatei speichern"),
             Filter = ExchangeService.FileFilter,
             DefaultExt = ExchangeService.FileExtension,
             FileName = $"{name}_{part}_{DateTime.Now:yyyy-MM-dd}{ExchangeService.FileExtension}"
@@ -120,13 +121,14 @@ public partial class ExportDialog : Window
             Mouse.OverrideCursor = Cursors.Wait;
             var (counts, links) = ExchangeService.Export(AppServices.Repo, dialog.FileName, sections, LinksBox.IsChecked == true);
             int total = counts.Values.Sum();
-            ResultMessage = $"{total} Einträge" + (links > 0 ? $" und {links} Verknüpfungen" : "") +
-                            $" exportiert nach {dialog.FileName}";
+            ResultMessage = links > 0
+                ? F("{0} Einträge und {1} Verknüpfungen exportiert nach {2}", total, links, dialog.FileName)
+                : F("{0} Einträge exportiert nach {1}", total, dialog.FileName);
         }
         catch (Exception ex)
         {
             Mouse.OverrideCursor = null;
-            MessageBox.Show(this, $"Der Export ist fehlgeschlagen:\n\n{ex.Message}", Title, MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(this, F("Der Export ist fehlgeschlagen:\n\n{0}", ex.Message), Title, MessageBoxButton.OK, MessageBoxImage.Error);
             return;
         }
         finally

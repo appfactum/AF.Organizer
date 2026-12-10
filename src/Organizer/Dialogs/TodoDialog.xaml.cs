@@ -1,27 +1,28 @@
 using System.Windows;
 using Organizer.Data;
 using Organizer.Services;
+using static Organizer.Services.Loc;
 
 namespace Organizer.Dialogs;
 
 public partial class TodoDialog : Window
 {
-    static readonly string[] Priorities = ["Keine", "Hoch", "Mittel", "Niedrig"];
+    readonly string[] Priorities = [T("Keine"), T("Hoch"), T("Mittel"), T("Niedrig")];
     readonly TodoItem _todo;
 
     public TodoDialog(TodoItem todo)
     {
         InitializeComponent();
         _todo = todo;
-        Title = todo.Id == 0 ? "Neue Aufgabe" : "Aufgabe bearbeiten";
+        Title = todo.Id == 0 ? T("Neue Aufgabe") : T("Aufgabe bearbeiten");
 
         TitleBox.Text = todo.Title;
         StartDate.SelectedDate = todo.StartDate;
         DueDate.SelectedDate = todo.DueDate;
         PriorityBox.ItemsSource = Priorities;
         PriorityBox.SelectedIndex = Math.Clamp(todo.Priority, 0, 3);
-        CategoryBox.ItemsSource = Categories.Names;
-        CategoryBox.Text = todo.Category;
+        CategoryBox.ItemsSource = DisplayList(Categories.Names);
+        CategoryBox.Text = Display(todo.Category);
         CompletedBox.IsChecked = todo.Completed;
         NotesBox.Text = todo.Notes;
 
@@ -36,13 +37,13 @@ public partial class TodoDialog : Window
     {
         if (string.IsNullOrWhiteSpace(TitleBox.Text))
         {
-            Ui.Warn(this, "Bitte die Aufgabe beschreiben.");
+            Ui.Warn(this, T("Bitte die Aufgabe beschreiben."));
             TitleBox.Focus();
             return;
         }
         if (StartDate.SelectedDate is DateTime s && DueDate.SelectedDate is DateTime d && d < s)
         {
-            Ui.Warn(this, "Das Fälligkeitsdatum liegt vor dem Beginn.");
+            Ui.Warn(this, T("Das Fälligkeitsdatum liegt vor dem Beginn."));
             return;
         }
 
@@ -53,7 +54,7 @@ public partial class TodoDialog : Window
         _todo.StartDate = StartDate.SelectedDate?.Date;
         _todo.DueDate = DueDate.SelectedDate?.Date;
         _todo.Priority = Math.Max(0, PriorityBox.SelectedIndex);
-        _todo.Category = CategoryBox.Text.Trim();
+        _todo.Category = Stored(CategoryBox.Text, Categories.Names);
         _todo.Completed = completed;
         _todo.Notes = NotesBox.Text;
         DialogResult = true;

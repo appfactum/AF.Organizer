@@ -7,6 +7,7 @@ using System.Windows.Shapes;
 using Organizer.Controls;
 using Organizer.Data;
 using Organizer.Services;
+using static Organizer.Services.Loc;
 
 namespace Organizer.Views;
 
@@ -42,7 +43,7 @@ public partial class PlannerView : UserControl, ISection
         Book.NextPage += (_, _) => PageForward();
     }
 
-    public string Title => "Planer";
+    public string Title => T("Planer");
     public FrameworkElement? Toolbar => _toolbar;
     public event EventHandler<string>? StatusChanged;
 
@@ -52,12 +53,12 @@ public partial class PlannerView : UserControl, ISection
         var prev = new Button { Content = "◀", Style = (Style)FindResource("ToolTextButton"), ToolTip = new SuperTip("Vorjahr", "Zeigt den Planer des vorherigen Jahres.", null, "Bild↑") };
         prev.Click += (_, _) => Book.FlipBackward();
         var thisYear = new Button { Content = "Dieses Jahr", Style = (Style)FindResource("ToolTextButton"),
-            ToolTip = new SuperTip("Dieses Jahr", "Springt zurück zum aktuellen Jahr.", null, "Strg+T") };
+            ToolTip = new SuperTip(T("Dieses Jahr"), T("Springt zurück zum aktuellen Jahr."), null, "Strg+T") };
         thisYear.Click += (_, _) => GoToday();
         var next = new Button { Content = "▶", Style = (Style)FindResource("ToolTextButton"), ToolTip = new SuperTip("Folgejahr", "Zeigt den Planer des nächsten Jahres.", null, "Bild↓") };
         next.Click += (_, _) => Book.FlipForward();
         var add = new Button { Content = "＋ Neuer Zeitraum", Style = (Style)FindResource("ToolTextButton"), Margin = new Thickness(18, 0, 0, 0),
-            ToolTip = new SuperTip("Neuer Zeitraum", "Legt einen Zeitraum (Urlaub, Reise, Konferenz …) für die markierten Tage an.", "Schneller: mit gedrückter Maustaste über die Tage ziehen – beim Loslassen öffnet sich der Dialog.", "Strg+N") };
+            ToolTip = new SuperTip(T("Neuer Zeitraum"), T("Legt einen Zeitraum (Urlaub, Reise, Konferenz …) für die markierten Tage an."), T("Schneller: mit gedrückter Maustaste über die Tage ziehen – beim Loslassen öffnet sich der Dialog."), "Strg+N") };
         add.Click += (_, _) => NewItem();
         panel.Children.Add(prev);
         panel.Children.Add(thisYear);
@@ -93,7 +94,7 @@ public partial class PlannerView : UserControl, ISection
     public void DeleteSelected()
     {
         if (_selected == null) return;
-        if (!Ui.Confirm($"Zeitraum „{_selected.Title}“ ({_selected.StartDate:dd.MM.} – {_selected.EndDate:dd.MM.yyyy}) wirklich löschen?")) return;
+        if (!Ui.Confirm(F("Zeitraum „{0}“ ({1:dd.MM.} – {2:dd.MM.yyyy}) wirklich löschen?", _selected.Title, _selected.StartDate, _selected.EndDate))) return;
         AppServices.Repo.DeletePlannerEvent(_selected.Id);
         _selected = null;
         Render();
@@ -141,7 +142,7 @@ public partial class PlannerView : UserControl, ISection
         PaintEvents();
         UpdateSelectionOverlay();
         UpdateSelectionInfo();
-        Status($"{ev.Kind}: {ev.Title} ({ev.StartDate:dd.MM.} – {ev.EndDate:dd.MM.yyyy})");
+        Status(F("{0}: {1} ({2:dd.MM.} – {3:dd.MM.yyyy})", Display(ev.Kind), ev.Title, ev.StartDate, ev.EndDate));
     }
 
     void Status(string message) => StatusChanged?.Invoke(this, message);
@@ -154,8 +155,8 @@ public partial class PlannerView : UserControl, ISection
         _events = AppServices.Repo.GetPlannerEvents(_year);
         if (_selected != null) _selected = _events.FirstOrDefault(e => e.Id == _selected.Id);
 
-        Book.LeftHeader = $"Planer {_year} · Januar – Juni";
-        Book.RightHeader = $"Juli – Dezember {_year}";
+        Book.LeftHeader = F("Planer {0} · Januar – Juni", _year);
+        Book.RightHeader = F("Juli – Dezember {0}", _year);
         Book.LeftContent = BuildHalf(1);
 
         var right = new DockPanel();
@@ -171,7 +172,7 @@ public partial class PlannerView : UserControl, ISection
         PaintEvents();
         UpdateSelectionOverlay();
         UpdateSelectionInfo();
-        Status($"{_events.Count} Zeiträume im Jahr {_year} · Zeitraum markieren: mit gedrückter Maustaste über die Tage ziehen");
+        Status(F("{0} Zeiträume im Jahr {1} · Zeitraum markieren: mit gedrückter Maustaste über die Tage ziehen", _events.Count, _year));
     }
 
     FrameworkElement BuildHalf(int firstMonth)
@@ -280,7 +281,7 @@ public partial class PlannerView : UserControl, ISection
                 Width = 16, Height = 12, Background = key.Brush, BorderBrush = Palette.Rule,
                 BorderThickness = new Thickness(1), Margin = new Thickness(0, 0, 5, 0), VerticalAlignment = VerticalAlignment.Center
             });
-            item.Children.Add(new TextBlock { Text = key.Name, FontSize = 11.5, Foreground = Palette.Ink });
+            item.Children.Add(new TextBlock { Text = key.DisplayName, FontSize = 11.5, Foreground = Palette.Ink });
             wrap.Children.Add(item);
         }
         var holidayItem = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 2, 14, 2) };
@@ -289,7 +290,7 @@ public partial class PlannerView : UserControl, ISection
             Width = 16, Height = 12, Background = Palette.HolidayCell, BorderBrush = Palette.Rule,
             BorderThickness = new Thickness(1), Margin = new Thickness(0, 0, 5, 0), VerticalAlignment = VerticalAlignment.Center
         });
-        holidayItem.Children.Add(new TextBlock { Text = "Feiertag", FontSize = 11.5, Foreground = Palette.Ink });
+        holidayItem.Children.Add(new TextBlock { Text = T("Feiertag"), FontSize = 11.5, Foreground = Palette.Ink });
         wrap.Children.Add(holidayItem);
         return wrap;
     }
@@ -334,10 +335,10 @@ public partial class PlannerView : UserControl, ISection
                 cell.Bars.Children.Add(bar);
             }
 
-            var tip = new List<string> { date.ToString("dddd, d. MMMM yyyy") };
-            if (Holidays.NameOf(date) is string holiday) tip.Add("Feiertag: " + holiday);
+            var tip = new List<string> { date.ToString(Fmt("dddd, d. MMMM yyyy")) };
+            if (Holidays.NameOf(date) is string holiday) tip.Add(T("Feiertag: ") + holiday);
             foreach (var ev in cell.Events)
-                tip.Add($"{ev.Kind}: {ev.Title} ({ev.StartDate:dd.MM.} – {ev.EndDate:dd.MM.yyyy})");
+                tip.Add(F("{0}: {1} ({2:dd.MM.} – {3:dd.MM.yyyy})", Display(ev.Kind), ev.Title, ev.StartDate, ev.EndDate));
             cell.Border.ToolTip = string.Join(Environment.NewLine, tip);
         }
     }
@@ -369,8 +370,8 @@ public partial class PlannerView : UserControl, ISection
         UpdateSelectionOverlay();
         UpdateSelectionInfo();
         Status(_selected != null
-            ? $"{_selected.Kind}: {_selected.Title} ({_selected.StartDate:dd.MM.} – {_selected.EndDate:dd.MM.yyyy}) · Doppelklick zum Bearbeiten"
-            : date.ToString("dddd, d. MMMM yyyy"));
+            ? F("{0}: {1} ({2:dd.MM.} – {3:dd.MM.yyyy}) · Doppelklick zum Bearbeiten", Display(_selected.Kind), _selected.Title, _selected.StartDate, _selected.EndDate)
+            : date.ToString(Fmt("dddd, d. MMMM yyyy")));
     }
 
     void Cell_MouseEnter(object sender, MouseEventArgs e)
@@ -383,7 +384,7 @@ public partial class PlannerView : UserControl, ISection
         if (_dragStart is DateTime s)
         {
             var (a, b) = s <= date ? (s, date) : (date, s);
-            Status($"Markiert: {a:dd.MM.} – {b:dd.MM.yyyy} ({(b - a).Days + 1} Tage)");
+            Status(F("Markiert: {0:dd.MM.} – {1:dd.MM.yyyy} ({2} Tage)", a, b, (b - a).Days + 1));
         }
     }
 
@@ -415,7 +416,7 @@ public partial class PlannerView : UserControl, ISection
         {
             _selectionInfo.Children.Add(new TextBlock
             {
-                Text = "Zeitraum anklicken, um ihn auszuwählen und zu verknüpfen.",
+                Text = T("Zeitraum anklicken, um ihn auszuwählen und zu verknüpfen."),
                 FontStyle = FontStyles.Italic, Foreground = Palette.InkSoft, FontSize = 11.5,
                 VerticalAlignment = VerticalAlignment.Center
             });
@@ -431,7 +432,7 @@ public partial class PlannerView : UserControl, ISection
         });
         _selectionInfo.Children.Add(new TextBlock
         {
-            Text = $"{_selected.Title}  ·  {_selected.StartDate:dd.MM.} – {_selected.EndDate:dd.MM.yyyy}",
+            Text = F("{0}  ·  {1:dd.MM.} – {2:dd.MM.yyyy}", _selected.Title, _selected.StartDate, _selected.EndDate),
             FontWeight = FontWeights.SemiBold, Foreground = Palette.Ink, VerticalAlignment = VerticalAlignment.Center,
             TextTrimming = TextTrimming.CharacterEllipsis
         });
@@ -448,7 +449,7 @@ public partial class PlannerView : UserControl, ISection
             var ev = TargetEvent();
             bool ok = ev?.Link is LinkRef t && e.Data.GetData(typeof(LinkRef)) is LinkRef src && src != t;
             e.Effects = ok ? DragDropEffects.Link : DragDropEffects.None;
-            if (ok) Status($"Loslassen verknüpft mit „{ev!.Title}“");
+            if (ok) Status(F("Loslassen verknüpft mit „{0}“", ev!.Title));
             e.Handled = true;
         }
 

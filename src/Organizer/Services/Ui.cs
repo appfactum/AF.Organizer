@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
 using System.Windows.Threading;
+using static Organizer.Services.Loc;
 
 namespace Organizer.Services;
 
@@ -45,13 +46,13 @@ public static class Ui
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"„{target}“ konnte nicht geöffnet werden:\n{ex.Message}", "Organizer",
+            MessageBox.Show(F("„{0}“ konnte nicht geöffnet werden:\n{1}", target, ex.Message), T("Organizer"),
                 MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 
-    public static bool Confirm(string message, string title = "Löschen")
-        => MessageBox.Show(Application.Current.MainWindow, message, title,
+    public static bool Confirm(string message, string? title = null)
+        => MessageBox.Show(Application.Current.MainWindow, message, title ?? Loc.T("Löschen"),
                MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes;
 
     public static void Info(string message, string title = "Organizer")

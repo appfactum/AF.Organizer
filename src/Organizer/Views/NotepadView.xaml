@@ -1,13 +1,14 @@
 <UserControl x:Class="Organizer.Views.NotepadView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:Organizer.Services"
              xmlns:c="clr-namespace:Organizer.Controls"
              xmlns:d="clr-namespace:Organizer.Data">
     <c:Spread x:Name="Book" LeftHeader="Inhaltsverzeichnis">
         <c:Spread.LeftContent>
             <DockPanel>
                 <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
-                    <Button Content="＋ Neue Seite" Style="{StaticResource PaperButton}" Click="NewPage_Click"
+                    <Button Content="{l:T '＋ Neue Seite'}" Style="{StaticResource PaperButton}" Click="NewPage_Click"
                             ToolTip="{c:Tip Title='Neue Seite', Keys=Strg+N, Text='Fügt am Ende des Notizbuchs eine neue Seite ein.'}"/>
                     <Button Content="▲" Style="{StaticResource PaperButton}" Click="MoveUp_Click" ToolTip="{c:Tip Title='Seite nach vorn', Text='Verschiebt die gewählte Seite im Inhaltsverzeichnis eine Position nach oben.'}"/>
                     <Button Content="▼" Style="{StaticResource PaperButton}" Click="MoveDown_Click" ToolTip="{c:Tip Title='Seite nach hinten', Text='Verschiebt die gewählte Seite im Inhaltsverzeichnis eine Position nach unten.'}"/>

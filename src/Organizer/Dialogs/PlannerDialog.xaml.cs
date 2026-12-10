@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using Organizer.Data;
 using Organizer.Services;
+using static Organizer.Services.Loc;
 
 namespace Organizer.Dialogs;
 
@@ -15,7 +16,7 @@ public partial class PlannerDialog : Window
     {
         InitializeComponent();
         _event = plannerEvent;
-        Title = plannerEvent.Id == 0 ? "Neuer Zeitraum" : "Zeitraum bearbeiten";
+        Title = plannerEvent.Id == 0 ? T("Neuer Zeitraum") : T("Zeitraum bearbeiten");
 
         TitleBox.Text = plannerEvent.Title;
         StartDate.SelectedDate = plannerEvent.StartDate;
@@ -28,7 +29,7 @@ public partial class PlannerDialog : Window
         UpdateColorUi();
 
         if (string.IsNullOrWhiteSpace(plannerEvent.Title))
-            TitleBox.Text = PlannerKeys.Get(plannerEvent.Kind).Name;
+            TitleBox.Text = PlannerKeys.Get(plannerEvent.Kind).DisplayName;
 
         Loaded += (_, _) =>
         {
@@ -56,7 +57,7 @@ public partial class PlannerDialog : Window
         try { recent = AppServices.Repo.GetRecentCustomColors(); }
         catch { recent = new List<string>(); }
 
-        var title = string.IsNullOrWhiteSpace(TitleBox.Text) ? "Vorschau" : TitleBox.Text.Trim();
+        var title = string.IsNullOrWhiteSpace(TitleBox.Text) ? T("Vorschau") : TitleBox.Text.Trim();
         var picker = new ColorPickerDialog(_color, title, recent) { Owner = this };
         if (picker.ShowDialog() != true) return;
         _color = picker.SelectedColor;
@@ -67,17 +68,17 @@ public partial class PlannerDialog : Window
     {
         if (string.IsNullOrWhiteSpace(TitleBox.Text))
         {
-            Ui.Warn(this, "Bitte eine Bezeichnung eingeben.");
+            Ui.Warn(this, T("Bitte eine Bezeichnung eingeben."));
             return;
         }
         if (StartDate.SelectedDate is not DateTime start || EndDate.SelectedDate is not DateTime end)
         {
-            Ui.Warn(this, "Bitte Beginn und Ende wählen.");
+            Ui.Warn(this, T("Bitte Beginn und Ende wählen."));
             return;
         }
         if (end < start)
         {
-            Ui.Warn(this, "Das Ende liegt vor dem Beginn.");
+            Ui.Warn(this, T("Das Ende liegt vor dem Beginn."));
             return;
         }
 

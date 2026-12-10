@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using Organizer.Data;
 using Organizer.Services;
+using static Organizer.Services.Loc;
 
 namespace Organizer.Dialogs;
 
@@ -23,9 +24,9 @@ public partial class ImportDialog : Window
         var repo = AppServices.Repo;
 
         FileText.Text = Path.GetFileName(path);
-        var source = string.IsNullOrWhiteSpace(file.SourceName) ? "einem Organizer" : $"„{file.SourceName}“";
-        SourceText.Text = $"Exportiert am {file.ExportedAt:dd.MM.yyyy} um {file.ExportedAt:HH:mm} Uhr aus {source}" +
-                          (string.IsNullOrWhiteSpace(file.AppVersion) ? "." : $" (Organizer {file.AppVersion}).");
+        var source = string.IsNullOrWhiteSpace(file.SourceName) ? T("einem Organizer") : $"„{file.SourceName}“";
+        SourceText.Text = F("Exportiert am {0:dd.MM.yyyy} um {1:HH:mm} Uhr aus {2}", file.ExportedAt, file.ExportedAt, source) +
+                          (string.IsNullOrWhiteSpace(file.AppVersion) ? "." : F(" (Organizer {0}).", file.AppVersion));
         try
         {
             if (string.Equals(file.SourceOrganizerId, repo.GetOrganizerId(), StringComparison.OrdinalIgnoreCase))
@@ -61,7 +62,7 @@ public partial class ImportDialog : Window
             row.Children.Add(new TextBlock { Text = ExportDialog.ItemText(info.Kind, uids.Count), Width = 110, VerticalAlignment = VerticalAlignment.Center });
             row.Children.Add(new TextBlock
             {
-                Text = existing == 0 ? "alle neu" : fresh == 0 ? "alle bereits vorhanden" : $"{fresh} neu, {existing} vorhanden",
+                Text = existing == 0 ? T("alle neu") : fresh == 0 ? T("alle bereits vorhanden") : F("{0} neu, {1} vorhanden", fresh, existing),
                 Foreground = Palette.InkSoft, VerticalAlignment = VerticalAlignment.Center
             });
 
@@ -75,10 +76,10 @@ public partial class ImportDialog : Window
         }
 
         if (_boxes.Count == 0)
-            SectionPanel.Children.Add(new TextBlock { Text = "Die Datei enthält keine Einträge.", FontStyle = FontStyles.Italic, Foreground = Palette.InkSoft });
+            SectionPanel.Children.Add(new TextBlock { Text = T("Die Datei enthält keine Einträge."), FontStyle = FontStyles.Italic, Foreground = Palette.InkSoft });
 
         int links = file.Links?.Count ?? 0;
-        LinksBox.Content = $"Verknüpfungen übernehmen ({links})";
+        LinksBox.Content = F("Verknüpfungen übernehmen ({0})", links);
         LinksBox.Visibility = links > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -91,11 +92,11 @@ public partial class ImportDialog : Window
         var sections = _boxes.Where(kv => kv.Value.IsChecked == true).Select(kv => kv.Key).ToList();
         if (sections.Count == 0)
         {
-            Ui.Warn(this, "Bitte mindestens einen Bereich auswählen.");
+            Ui.Warn(this, T("Bitte mindestens einen Bereich auswählen."));
             return;
         }
         if (Mode == ImportMode.AlwaysOverwrite &&
-            MessageBox.Show(this, "Vorhandene Einträge werden ohne Rücksicht auf das Änderungsdatum überschrieben.\n\nFortfahren?",
+            MessageBox.Show(this, T("Vorhandene Einträge werden ohne Rücksicht auf das Änderungsdatum überschrieben.\n\nFortfahren?"),
                 Title, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
             return;
 
@@ -108,7 +109,7 @@ public partial class ImportDialog : Window
         catch (Exception ex)
         {
             Mouse.OverrideCursor = null;
-            MessageBox.Show(this, $"Der Import ist fehlgeschlagen:\n\n{ex.Message}", Title, MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(this, F("Der Import ist fehlgeschlagen:\n\n{0}", ex.Message), Title, MessageBoxButton.OK, MessageBoxImage.Error);
             return;
         }
         finally

@@ -2,6 +2,7 @@ using System.IO;
 using System.Text.Json;
 using Organizer.Data;
 using Organizer.Dialogs;
+using static Organizer.Services.Loc;
 
 namespace Organizer.Services;
 
@@ -36,8 +37,8 @@ public static class AppServices
                 password => PasswordService.Verify(repo, password));
             if (dialog.ShowCentered() != true)
                 throw new OperationCanceledException(dialog.TooManyAttempts
-                    ? $"Das Kennwort für\n{db.FilePath}\nwurde zu oft falsch eingegeben."
-                    : $"Die Kennworteingabe für\n{db.FilePath}\nwurde abgebrochen.");
+                    ? F("Das Kennwort für\n{0}\nwurde zu oft falsch eingegeben.", db.FilePath)
+                    : F("Die Kennworteingabe für\n{0}\nwurde abgebrochen.", db.FilePath));
         }
 
         LinkService.Invalidate();
@@ -64,6 +65,9 @@ public sealed class AppSettings
     /// Standard false – der Startdialog erscheint bei jedem Start.
     /// </summary>
     public bool OpenLastOnStartup { get; set; }
+
+    /// <summary>Oberflächensprache "de" oder "en" (null: Sprache von Windows).</summary>
+    public string? Language { get; set; }
 
     public const int MaxRecent = 6;
 

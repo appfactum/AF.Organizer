@@ -6,6 +6,7 @@ using System.Windows.Media;
 using Organizer.Controls;
 using Organizer.Data;
 using Organizer.Services;
+using static Organizer.Services.Loc;
 
 namespace Organizer.Views;
 
@@ -28,19 +29,19 @@ public partial class AnniversaryView : UserControl, ISection
         var add = new Button
         {
             Content = "＋ Neuer Jahrestag", Style = (Style)FindResource("ToolTextButton"),
-            ToolTip = new SuperTip("Neuer Jahrestag", "Legt einen jährlich wiederkehrenden Tag an, z. B. Hochzeitstag oder Firmenjubiläum.", "Mit Angabe des Jahres wird die Anzahl der Jahre automatisch mitgezählt.", "Strg+N")
+            ToolTip = new SuperTip(T("Neuer Jahrestag"), T("Legt einen jährlich wiederkehrenden Tag an, z. B. Hochzeitstag oder Firmenjubiläum."), T("Mit Angabe des Jahres wird die Anzahl der Jahre automatisch mitgezählt."), "Strg+N")
         };
         add.Click += (_, _) => NewItem();
         _toolbar.Children.Add(add);
         _toolbar.Children.Add(new TextBlock
         {
-            Text = "Geburtstage aus den Adressen werden automatisch übernommen (🎂).",
+            Text = T("Geburtstage aus den Adressen werden automatisch übernommen (🎂)."),
             Foreground = Palette.FromHex("#C9BFA8"), VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(12, 0, 0, 0)
         });
     }
 
-    public string Title => "Jahrestage";
+    public string Title => T("Jahrestage");
     public FrameworkElement? Toolbar => _toolbar;
     public event EventHandler<string>? StatusChanged;
 
@@ -112,15 +113,15 @@ public partial class AnniversaryView : UserControl, ISection
         foreach (var a in repo.GetAnniversaries())
         {
             var date = Anniversary.DateIn(_year, a.Month, a.Day);
-            string years = a.Year is int since && since <= _year ? $" · {_year - since}. Jahr" : "";
+            string years = a.Year is int since && since <= _year ? F(" · {0}. Jahr", _year - since) : "";
             byMonth[a.Month].Add(new CalendarEntry
             {
                 Kind = EntryKind.Anniversary, Id = a.Id, Date = date,
-                TimeText = $"{date.Day:00}.", Text = a.Title + years,
+                TimeText = F("{0:00}.", date.Day), Text = a.Title + years,
                 ToolTip = string.Join(Environment.NewLine, new[]
                 {
-                    $"{a.Category}: {a.Title}",
-                    a.Year is int y ? $"seit {y}" : "",
+                    $"{Display(a.Category)}: {a.Title}",
+                    a.Year is int y ? F("seit {0}", y) : "",
                     a.Notes
                 }.Where(s => !string.IsNullOrWhiteSpace(s))),
                 Brush = AnniversaryCategories.BrushFor(a.Category),
@@ -133,12 +134,12 @@ public partial class AnniversaryView : UserControl, ISection
             var b = c.Birthday!.Value;
             var date = Anniversary.DateIn(_year, b.Month, b.Day);
             string name = string.IsNullOrWhiteSpace(c.FirstName) ? c.DisplayName : $"{c.FirstName} {c.LastName}".Trim();
-            string age = _year > b.Year ? $" · wird {_year - b.Year}" : "";
+            string age = _year > b.Year ? F(" · wird {0}", _year - b.Year) : "";
             byMonth[b.Month].Add(new CalendarEntry
             {
                 Kind = EntryKind.Birthday, Id = c.Id, Date = date,
-                TimeText = $"{date.Day:00}.", Text = $"🎂 {name}{age}",
-                ToolTip = $"Geburtstag {name} ({b:dd.MM.yyyy}) – aus den Adressen",
+                TimeText = F("{0:00}.", date.Day), Text = F("🎂 {0}{1}", name, age),
+                ToolTip = F("Geburtstag {0} ({1:dd.MM.yyyy}) – aus den Adressen", name, b),
                 Brush = Palette.Birthday, SortTime = TimeSpan.FromDays(date.Day)
             });
         }
@@ -150,8 +151,8 @@ public partial class AnniversaryView : UserControl, ISection
                 return c != 0 ? c : string.Compare(x.Text, y.Text, StringComparison.CurrentCulture);
             });
 
-        Book.LeftHeader = $"Jahrestage {_year} · Januar – Juni";
-        Book.RightHeader = $"Juli – Dezember {_year}";
+        Book.LeftHeader = F("Jahrestage {0} · Januar – Juni", _year);
+        Book.RightHeader = F("Juli – Dezember {0}", _year);
         Book.LeftContent = BuildHalf(1, byMonth);
         Book.RightContent = BuildHalf(7, byMonth);
 
@@ -159,8 +160,8 @@ public partial class AnniversaryView : UserControl, ISection
         var upcoming = byMonth.Values.SelectMany(l => l)
                               .Where(e => e.Date >= DateTime.Today)
                               .OrderBy(e => e.Date).FirstOrDefault();
-        StatusChanged?.Invoke(this, $"{total} Jahrestage/Geburtstage" +
-            (upcoming != null && _year == DateTime.Today.Year ? $" · als Nächstes: {upcoming.Date:dd.MM.} {upcoming.Text}" : ""));
+        StatusChanged?.Invoke(this, F("{0} Jahrestage/Geburtstage", total) +
+            (upcoming != null && _year == DateTime.Today.Year ? F(" · als Nächstes: {0:dd.MM.} {1}", upcoming.Date, upcoming.Text) : ""));
     }
 
     FrameworkElement BuildHalf(int firstMonth, Dictionary<int, List<CalendarEntry>> byMonth)

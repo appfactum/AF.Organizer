@@ -1,8 +1,9 @@
 <Window x:Class="Organizer.Dialogs.ColorPickerDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:Organizer.Services"
         xmlns:c="clr-namespace:Organizer.Controls"
-        Title="Eigene Farbe" Width="456" Style="{StaticResource DialogWindow}" WindowStartupLocation="CenterOwner">
+        Title="{l:T 'Eigene Farbe'}" Width="456" Style="{StaticResource DialogWindow}" WindowStartupLocation="CenterOwner">
     <Window.Resources>
         <Style x:Key="ChannelLabel" TargetType="TextBlock" BasedOn="{StaticResource FieldLabel}">
             <Setter Property="Width" Value="46"/>
@@ -21,19 +22,19 @@
     <DockPanel Margin="18,14,18,16">
         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
             <Button Content="OK" IsDefault="True" Style="{StaticResource DialogButton}" Click="Ok_Click"/>
-            <Button Content="Abbrechen" IsCancel="True" Style="{StaticResource DialogButton}" Margin="8,0,0,0"/>
+            <Button Content="{l:T 'Abbrechen'}" IsCancel="True" Style="{StaticResource DialogButton}" Margin="8,0,0,0"/>
         </StackPanel>
 
         <StackPanel>
-            <TextBlock Text="Farbpalette" Style="{StaticResource SubHeaderText}"/>
+            <TextBlock Text="{l:T 'Farbpalette'}" Style="{StaticResource SubHeaderText}"/>
             <UniformGrid x:Name="PaletteGrid" Columns="11" Margin="0,6,0,0"/>
 
             <StackPanel x:Name="RecentSection">
-                <TextBlock Text="Zuletzt verwendet" Style="{StaticResource SubHeaderText}" Margin="0,12,0,0"/>
+                <TextBlock Text="{l:T 'Zuletzt verwendet'}" Style="{StaticResource SubHeaderText}" Margin="0,12,0,0"/>
                 <WrapPanel x:Name="RecentPanel" Margin="0,6,0,0"/>
             </StackPanel>
 
-            <TextBlock Text="Feineinstellung" Style="{StaticResource SubHeaderText}" Margin="0,12,0,4"/>
+            <TextBlock Text="{l:T 'Feineinstellung'}" Style="{StaticResource SubHeaderText}" Margin="0,12,0,4"/>
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
@@ -46,17 +47,17 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <TextBlock Text="Rot" Style="{StaticResource ChannelLabel}"/>
+                <TextBlock Text="{l:T 'Rot'}" Style="{StaticResource ChannelLabel}"/>
                 <Slider x:Name="RedSlider" Grid.Column="1" ValueChanged="Channel_Changed"/>
                 <TextBlock Grid.Column="2" Text="{Binding Value, ElementName=RedSlider, StringFormat={}{0:0}}"
                            HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{StaticResource InkSoftBrush}"/>
 
-                <TextBlock Grid.Row="1" Text="Grün" Style="{StaticResource ChannelLabel}"/>
+                <TextBlock Grid.Row="1" Text="{l:T 'Grün'}" Style="{StaticResource ChannelLabel}"/>
                 <Slider x:Name="GreenSlider" Grid.Row="1" Grid.Column="1" ValueChanged="Channel_Changed"/>
                 <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding Value, ElementName=GreenSlider, StringFormat={}{0:0}}"
                            HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{StaticResource InkSoftBrush}"/>
 
-                <TextBlock Grid.Row="2" Text="Blau" Style="{StaticResource ChannelLabel}"/>
+                <TextBlock Grid.Row="2" Text="{l:T 'Blau'}" Style="{StaticResource ChannelLabel}"/>
                 <Slider x:Name="BlueSlider" Grid.Row="2" Grid.Column="1" ValueChanged="Channel_Changed"/>
                 <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding Value, ElementName=BlueSlider, StringFormat={}{0:0}}"
                            HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{StaticResource InkSoftBrush}"/>

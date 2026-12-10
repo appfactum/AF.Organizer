@@ -5,6 +5,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Organizer.Services;
+using static Organizer.Services.Loc;
 
 namespace Organizer.Data;
 
@@ -173,17 +174,17 @@ public sealed class ImportResult
             var sb = new StringBuilder();
             foreach (var (kind, r) in Sections.OrderBy(kv => kv.Key))
             {
-                sb.Append($"{SectionCatalog.Get(kind).Title}: {r.Added} neu, {r.Updated} aktualisiert, {r.Skipped} unverändert");
-                if (r.Failed > 0) sb.Append($", {r.Failed} fehlerhaft");
+                sb.Append(F("{0}: {1} neu, {2} aktualisiert, {3} unverändert", SectionCatalog.Get(kind).Title, r.Added, r.Updated, r.Skipped));
+                if (r.Failed > 0) sb.Append(F(", {0} fehlerhaft", r.Failed));
                 sb.AppendLine();
             }
-            if (LinksAdded > 0) sb.AppendLine($"Verknüpfungen: {LinksAdded} neu");
+            if (LinksAdded > 0) sb.AppendLine(F("Verknüpfungen: {0} neu", LinksAdded));
             if (Errors.Count > 0)
             {
                 sb.AppendLine();
-                sb.AppendLine("Fehler:");
+                sb.AppendLine(T("Fehler:"));
                 foreach (var e in Errors.Take(8)) sb.AppendLine("  • " + e);
-                if (Errors.Count > 8) sb.AppendLine($"  … und {Errors.Count - 8} weitere");
+                if (Errors.Count > 8) sb.AppendLine(F("  … und {0} weitere", Errors.Count - 8));
             }
             return sb.ToString().TrimEnd();
         }
@@ -196,7 +197,7 @@ public static class ExchangeService
     public const string FormatName = "Organizer.Exchange";
     public const int CurrentVersion = 1;
     public const string FileExtension = ".orgx";
-    public const string FileFilter = "Organizer-Austauschdatei (*.orgx)|*.orgx";
+    public static string FileFilter => T("Organizer-Austauschdatei (*.orgx)|*.orgx");
 
     static readonly JsonSerializerOptions Json = new()
     {
@@ -355,14 +356,13 @@ public static class ExchangeService
         }
         catch (JsonException ex)
         {
-            throw new InvalidDataException($"Die Datei ist keine gültige Organizer-Austauschdatei.\n\n{ex.Message}", ex);
+            throw new InvalidDataException(F("Die Datei ist keine gültige Organizer-Austauschdatei.\n\n{0}", ex.Message), ex);
         }
         if (file == null || !string.Equals(file.Format, FormatName, StringComparison.Ordinal))
-            throw new InvalidDataException("Die Datei ist keine Organizer-Austauschdatei (*.orgx).");
+            throw new InvalidDataException(T("Die Datei ist keine Organizer-Austauschdatei (*.orgx)."));
         if (file.FormatVersion > CurrentVersion)
             throw new InvalidDataException(
-                $"Die Datei wurde mit einer neueren Organizer-Version erstellt (Format {file.FormatVersion}). " +
-                "Bitte den Organizer aktualisieren.");
+                F("Die Datei wurde mit einer neueren Organizer-Version erstellt (Format {0}). Bitte den Organizer aktualisieren.", file.FormatVersion));
         return file;
     }
 
@@ -422,7 +422,7 @@ public static class ExchangeService
                 catch (Exception ex)
                 {
                     stats.Failed++;
-                    result.Errors.Add($"{SectionCatalog.Get(kind).Title} „{describe(dto)}“: {ex.Message}");
+                    result.Errors.Add(F("{0} „{1}“: {2}", SectionCatalog.Get(kind).Title, describe(dto), ex.Message));
                 }
             }
         }
@@ -538,5 +538,5 @@ public static class ExchangeService
         return result;
     }
 
-    static string Fallback(string title) => string.IsNullOrWhiteSpace(title) ? "(ohne Titel)" : title;
+    static string Fallback(string title) => string.IsNullOrWhiteSpace(title) ? T("(ohne Titel)") : title;
 }

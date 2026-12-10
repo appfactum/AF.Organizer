@@ -1,13 +1,14 @@
 <Window x:Class="Organizer.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:Organizer.Services"
         xmlns:c="clr-namespace:Organizer.Controls"
         Title="Organizer"
         Icon="/Assets/Organizer.ico"
         Width="1340" Height="880" MinWidth="1080" MinHeight="700"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource DeskBrush}"
-        Style="{StaticResource ChromeWindow}"
+        Style="{StaticResource ChromeWindow}" c:WindowChromeEx.ShowLanguageSwitch="True"
         FontFamily="Segoe UI" FontSize="13"
         PreviewKeyDown="Window_PreviewKeyDown"
         AllowDrop="True"
@@ -19,29 +20,29 @@
         <!-- Hauptmenü und Info-Symbol: werden im Konstruktor in die Titelleiste verschoben
              (eigener Fensterrahmen, Themes/Chrome.xaml – WindowChromeEx.TitleBarContent/TitleBarRightContent) -->
         <Menu x:Name="MainMenu" Style="{StaticResource TitleBarMenu}">
-            <MenuItem Header="_Datei">
-                <MenuItem Header="_Neue Organizer-Datei…" Click="NewFile_Click"/>
-                <MenuItem Header="_Öffnen…" Click="OpenFile_Click"/>
-                <MenuItem Header="_Sicherungskopie erstellen…" Click="Backup_Click"/>
-                <MenuItem Header="_Kennwort ändern…" Click="Password_Click"/>
+            <MenuItem Header="{l:T '_Datei'}">
+                <MenuItem Header="{l:T '_Neue Organizer-Datei…'}" Click="NewFile_Click"/>
+                <MenuItem Header="{l:T '_Öffnen…'}" Click="OpenFile_Click"/>
+                <MenuItem Header="{l:T '_Sicherungskopie erstellen…'}" Click="Backup_Click"/>
+                <MenuItem Header="{l:T '_Kennwort ändern…'}" Click="Password_Click"/>
                 <Separator/>
-                <MenuItem Header="Bereiche _exportieren…" InputGestureText="Strg+E" Click="Export_Click"/>
-                <MenuItem Header="Bereiche _importieren…" InputGestureText="Strg+I" Click="Import_Click"/>
-                <MenuItem Header="Adressen als _vCard exportieren…" Click="ExportVCard_Click"/>
+                <MenuItem Header="{l:T 'Bereiche _exportieren…'}" InputGestureText="{l:T 'Strg+E', Keys=True}" Click="Export_Click"/>
+                <MenuItem Header="{l:T 'Bereiche _importieren…'}" InputGestureText="{l:T 'Strg+I', Keys=True}" Click="Import_Click"/>
+                <MenuItem Header="{l:T 'Adressen als _vCard exportieren…'}" Click="ExportVCard_Click"/>
                 <Separator/>
-                <MenuItem Header="_Beenden" InputGestureText="Alt+F4" Click="Exit_Click"/>
+                <MenuItem Header="{l:T '_Beenden'}" InputGestureText="Alt+F4" Click="Exit_Click"/>
             </MenuItem>
-            <MenuItem Header="_Bearbeiten">
-                <MenuItem Header="_Neuer Eintrag" InputGestureText="Strg+N" Click="New_Click"/>
-                <MenuItem Header="Eintrag _bearbeiten" InputGestureText="F2" Click="Edit_Click"/>
-                <MenuItem Header="Eintrag _löschen" InputGestureText="Entf" Click="Delete_Click"/>
+            <MenuItem Header="{l:T '_Bearbeiten'}">
+                <MenuItem Header="{l:T '_Neuer Eintrag'}" InputGestureText="{l:T 'Strg+N', Keys=True}" Click="New_Click"/>
+                <MenuItem Header="{l:T 'Eintrag _bearbeiten'}" InputGestureText="F2" Click="Edit_Click"/>
+                <MenuItem Header="{l:T 'Eintrag _löschen'}" InputGestureText="{l:T 'Entf', Keys=True}" Click="Delete_Click"/>
                 <Separator/>
-                <MenuItem Header="_Suchen…" InputGestureText="Strg+F" Click="Find_Click"/>
+                <MenuItem Header="{l:T '_Suchen…'}" InputGestureText="{l:T 'Strg+F', Keys=True}" Click="Find_Click"/>
             </MenuItem>
-            <MenuItem x:Name="ViewMenu" Header="_Ansicht"/>
-            <MenuItem Header="_Hilfe">
-                <MenuItem Header="_Tastenkürzel" Click="Shortcuts_Click"/>
-                <MenuItem Header="_Über Organizer…" Click="About_Click"/>
+            <MenuItem x:Name="ViewMenu" Header="{l:T '_Ansicht'}"/>
+            <MenuItem Header="{l:T '_Hilfe'}">
+                <MenuItem Header="{l:T '_Tastenkürzel'}" Click="Shortcuts_Click"/>
+                <MenuItem Header="{l:T '_Über Organizer…'}" Click="About_Click"/>
             </MenuItem>
         </Menu>
         <Button x:Name="AboutTitleButton" Style="{StaticResource TitleBarButton}" Click="About_Click"

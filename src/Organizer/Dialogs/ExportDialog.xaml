@@ -1,8 +1,9 @@
 <Window x:Class="Organizer.Dialogs.ExportDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:Organizer.Services"
         xmlns:c="clr-namespace:Organizer.Controls"
-        Title="Bereiche exportieren" Width="470" Style="{StaticResource DialogWindow}" WindowStartupLocation="CenterOwner">
+        Title="{l:T 'Bereiche exportieren'}" Width="470" Style="{StaticResource DialogWindow}" WindowStartupLocation="CenterOwner">
     <DockPanel Margin="18,14,18,16">
         <!-- Kopf -->
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
@@ -12,30 +13,30 @@
                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
             <StackPanel>
-                <TextBlock Text="Welche Bereiche sollen exportiert werden?" FontWeight="Bold" FontSize="15"
+                <TextBlock Text="{l:T 'Welche Bereiche sollen exportiert werden?'}" FontWeight="Bold" FontSize="15"
                            Foreground="{StaticResource InkBrush}" TextWrapping="Wrap"/>
                 <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{StaticResource InkSoftBrush}"
-                           Text="Die Einträge werden in eine Austauschdatei (*.orgx) geschrieben, die sich in einen anderen Organizer importieren lässt. Jeder Eintrag behält dabei seine Kennung – ein erneuter Import aktualisiert ihn, statt ihn doppelt anzulegen."/>
+                           Text="{l:T 'Die Einträge werden in eine Austauschdatei (*.orgx) geschrieben, die sich in einen anderen Organizer importieren lässt. Jeder Eintrag behält dabei seine Kennung – ein erneuter Import aktualisiert ihn, statt ihn doppelt anzulegen.'}"/>
             </StackPanel>
         </DockPanel>
 
         <!-- Schaltflächen -->
         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
-            <Button Content="Exportieren…" IsDefault="True" Style="{StaticResource DialogButton}" Click="Export_Click"/>
-            <Button Content="Abbrechen" IsCancel="True" Style="{StaticResource DialogButton}" Margin="8,0,0,0"/>
+            <Button Content="{l:T 'Exportieren…'}" IsDefault="True" Style="{StaticResource DialogButton}" Click="Export_Click"/>
+            <Button Content="{l:T 'Abbrechen'}" IsCancel="True" Style="{StaticResource DialogButton}" Margin="8,0,0,0"/>
         </StackPanel>
 
         <TextBlock DockPanel.Dock="Bottom" TextWrapping="Wrap" FontSize="11.5" FontStyle="Italic" Margin="0,12,0,0"
                    Foreground="{StaticResource InkSoftBrush}"
-                   Text="Hinweis: Die Austauschdatei ist nicht verschlüsselt – auch wenn diese Organizer-Datei kennwortgeschützt ist."/>
+                   Text="{l:T 'Hinweis: Die Austauschdatei ist nicht verschlüsselt – auch wenn diese Organizer-Datei kennwortgeschützt ist.'}"/>
 
         <CheckBox x:Name="LinksBox" DockPanel.Dock="Bottom" IsChecked="True" Margin="0,10,0,0"
-                  Content="Verknüpfungen zwischen den exportierten Einträgen mitnehmen"
+                  Content="{l:T 'Verknüpfungen zwischen den exportierten Einträgen mitnehmen'}"
                   ToolTip="{c:Tip Title=Verknüpfungen, Text='Überträgt Verknüpfungen, deren beide Einträge mit exportiert werden.', Tip='Beispiel: Termin und Adresse mit exportieren, damit ihre Verknüpfung erhalten bleibt.'}"/>
 
         <DockPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
-            <Button Content="Alle" Style="{StaticResource PaperButton}" Click="All_Click"/>
-            <Button Content="Keine" Style="{StaticResource PaperButton}" Click="None_Click"/>
+            <Button Content="{l:T 'Alle'}" Style="{StaticResource PaperButton}" Click="All_Click"/>
+            <Button Content="{l:T 'Keine'}" Style="{StaticResource PaperButton}" Click="None_Click"/>
             <TextBlock x:Name="TotalText" VerticalAlignment="Center" HorizontalAlignment="Right"
                        Foreground="{StaticResource InkSoftBrush}"/>
         </DockPanel>

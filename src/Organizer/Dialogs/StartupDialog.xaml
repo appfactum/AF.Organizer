@@ -1,9 +1,10 @@
 <Window x:Class="Organizer.Dialogs.StartupDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:Organizer.Services"
         xmlns:c="clr-namespace:Organizer.Controls"
-        Title="Organizer – Datei wählen" Icon="/Assets/Organizer.ico" Width="600" Style="{StaticResource DialogWindow}"
-        WindowStartupLocation="CenterScreen" ShowInTaskbar="True">
+        Title="{l:T 'Organizer – Datei wählen'}" Icon="/Assets/Organizer.ico" Width="600" Style="{StaticResource DialogWindow}"
+        WindowStartupLocation="CenterScreen" ShowInTaskbar="True" c:WindowChromeEx.ShowLanguageSwitch="True">
     <Window.Resources>
         <Style x:Key="ChoiceButton" TargetType="Button">
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
@@ -34,7 +35,7 @@
     <DockPanel Margin="20,16,20,16">
         <!-- Kopf -->
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
-            <TextBlock Text="Mit welcher Organizer-Datei möchten Sie arbeiten?"
+            <TextBlock Text="{l:T 'Mit welcher Organizer-Datei möchten Sie arbeiten?'}"
                        FontFamily="{StaticResource HeadFont}" FontStyle="Italic" FontSize="20"
                        Foreground="{StaticResource InkBrush}" TextWrapping="Wrap"/>
             <Rectangle Height="2" Fill="#3E76B0" Margin="0,6,0,0"/>
@@ -50,8 +51,8 @@
 
         <!-- Beenden -->
         <DockPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
-            <Button DockPanel.Dock="Right" Content="Beenden" IsCancel="True" Style="{StaticResource DialogButton}"/>
-            <CheckBox x:Name="OpenLastCheck" VerticalAlignment="Center" Content="Beim Start nicht mehr fragen, zuletzt verwendete Datei öffnen"
+            <Button DockPanel.Dock="Right" Content="{l:T 'Beenden'}" IsCancel="True" Style="{StaticResource DialogButton}"/>
+            <CheckBox x:Name="OpenLastCheck" VerticalAlignment="Center" Content="{l:T 'Beim Start nicht mehr fragen, zuletzt verwendete Datei öffnen'}"
                       ToolTip="{c:Tip Title='Nicht mehr fragen', Text='Öffnet beim nächsten Start ohne diesen Dialog die zuletzt verwendete Organizer-Datei.', Tip='Andere Dateien lassen sich jederzeit über Datei › Öffnen wählen. Ist die Datei nicht erreichbar, erscheint dieser Dialog wieder.'}"/>
         </DockPanel>
 
@@ -59,9 +60,9 @@
         <StackPanel>
             <!-- Zuletzt verwendete Dateien (wird im Code gefüllt; die neueste ist vorausgewählt) -->
             <StackPanel x:Name="RecentPanel" Visibility="Collapsed" Margin="0,0,0,6">
-                <TextBlock Text="Zuletzt verwendet" FontWeight="SemiBold" Foreground="{StaticResource InkSoftBrush}" Margin="2,0,0,6"/>
+                <TextBlock Text="{l:T 'Zuletzt verwendet'}" FontWeight="SemiBold" Foreground="{StaticResource InkSoftBrush}" Margin="2,0,0,6"/>
                 <StackPanel x:Name="RecentList"/>
-                <TextBlock Text="Weitere Möglichkeiten" FontWeight="SemiBold" Foreground="{StaticResource InkSoftBrush}" Margin="2,6,0,6"/>
+                <TextBlock Text="{l:T 'Weitere Möglichkeiten'}" FontWeight="SemiBold" Foreground="{StaticResource InkSoftBrush}" Margin="2,6,0,6"/>
             </StackPanel>
             <Button x:Name="DefaultButton" Style="{StaticResource ChoiceButton}" Click="Default_Click" IsDefault="True"
                     ToolTip="{c:Tip Title=Standarddatei, Text='Verwendet die Organizer-Datei im lokalen Anwendungsdatenordner. Existiert sie noch nicht, wird sie mit Beispieleinträgen angelegt.', Tip='Empfohlen, wenn Sie nur eine Organizer-Datei benötigen.'}">
@@ -69,7 +70,7 @@
                     <TextBlock DockPanel.Dock="Left" Text="&#xE80F;" FontFamily="{StaticResource IconFont}"
                                FontSize="22" Margin="0,2,14,0" VerticalAlignment="Top" Foreground="#3E76B0"/>
                     <StackPanel>
-                        <TextBlock x:Name="DefaultTitle" Text="Standarddatei verwenden" FontWeight="SemiBold" FontSize="14"/>
+                        <TextBlock x:Name="DefaultTitle" Text="{l:T 'Standarddatei verwenden'}" FontWeight="SemiBold" FontSize="14"/>
                         <TextBlock x:Name="DefaultPathText" Foreground="{StaticResource InkSoftBrush}" TextWrapping="Wrap"/>
                     </StackPanel>
                 </DockPanel>
@@ -81,8 +82,8 @@
                     <TextBlock DockPanel.Dock="Left" Text="&#xE8E5;" FontFamily="{StaticResource IconFont}"
                                FontSize="22" Margin="0,2,14,0" VerticalAlignment="Top" Foreground="#3E76B0"/>
                     <StackPanel>
-                        <TextBlock Text="Vorhandene Organizer-Datei öffnen…" FontWeight="SemiBold" FontSize="14"/>
-                        <TextBlock Text="Eine bestehende .fdb-Datei auf einem lokalen Laufwerk auswählen."
+                        <TextBlock Text="{l:T 'Vorhandene Organizer-Datei öffnen…'}" FontWeight="SemiBold" FontSize="14"/>
+                        <TextBlock Text="{l:T 'Eine bestehende .fdb-Datei auf einem lokalen Laufwerk auswählen.'}"
                                    Foreground="{StaticResource InkSoftBrush}" TextWrapping="Wrap"/>
                     </StackPanel>
                 </DockPanel>
@@ -94,14 +95,14 @@
                     <TextBlock DockPanel.Dock="Left" Text="&#xE710;" FontFamily="{StaticResource IconFont}"
                                FontSize="22" Margin="0,2,14,0" VerticalAlignment="Top" Foreground="#3E76B0"/>
                     <StackPanel>
-                        <TextBlock Text="Neue Organizer-Datei anlegen…" FontWeight="SemiBold" FontSize="14"/>
-                        <TextBlock Text="Leere Datei mit Beispieleinträgen an einem Ort Ihrer Wahl erstellen."
+                        <TextBlock Text="{l:T 'Neue Organizer-Datei anlegen…'}" FontWeight="SemiBold" FontSize="14"/>
+                        <TextBlock Text="{l:T 'Leere Datei mit Beispieleinträgen an einem Ort Ihrer Wahl erstellen.'}"
                                    Foreground="{StaticResource InkSoftBrush}" TextWrapping="Wrap"/>
                     </StackPanel>
                 </DockPanel>
             </Button>
 
-            <TextBlock Text="Hinweis: Organizer-Dateien müssen auf einem lokalen Laufwerk liegen – Firebird Embedded kann keine Datenbanken auf Netzlaufwerken öffnen."
+            <TextBlock Text="{l:T 'Hinweis: Organizer-Dateien müssen auf einem lokalen Laufwerk liegen – Firebird Embedded kann keine Datenbanken auf Netzlaufwerken öffnen.'}"
                        TextWrapping="Wrap" FontSize="11.5" FontStyle="Italic" Foreground="{StaticResource InkSoftBrush}"
                        Margin="2,4,0,0"/>
         </StackPanel>

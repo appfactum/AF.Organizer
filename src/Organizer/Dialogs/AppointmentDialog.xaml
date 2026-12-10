@@ -1,8 +1,9 @@
 <Window x:Class="Organizer.Dialogs.AppointmentDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:Organizer.Services"
         xmlns:c="clr-namespace:Organizer.Controls"
-        Title="Termin" Width="560" Style="{StaticResource DialogWindow}" WindowStartupLocation="CenterOwner">
+        Title="{l:T 'Termin'}" Width="560" Style="{StaticResource DialogWindow}" WindowStartupLocation="CenterOwner">
     <Window.Resources>
         <Style TargetType="TextBlock" BasedOn="{StaticResource FieldLabel}"/>
         <Style TargetType="TextBox" BasedOn="{StaticResource FieldTextBox}"/>
@@ -13,7 +14,7 @@
     <DockPanel Margin="18,14,18,16">
         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
             <Button Content="OK" IsDefault="True" Style="{StaticResource DialogButton}" Click="Ok_Click"/>
-            <Button Content="Abbrechen" IsCancel="True" Style="{StaticResource DialogButton}" Margin="8,0,0,0"/>
+            <Button Content="{l:T 'Abbrechen'}" IsCancel="True" Style="{StaticResource DialogButton}" Margin="8,0,0,0"/>
         </StackPanel>
         <Grid>
             <Grid.ColumnDefinitions>
@@ -32,43 +33,43 @@
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <TextBlock Text="Titel"/>
+            <TextBlock Text="{l:T 'Titel'}"/>
             <TextBox x:Name="TitleBox" Grid.Column="1"/>
 
-            <TextBlock Grid.Row="1" Text="Beginn"/>
+            <TextBlock Grid.Row="1" Text="{l:T 'Beginn'}"/>
             <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal">
                 <DatePicker x:Name="StartDate" Width="150" SelectedDateChanged="StartDate_Changed"/>
                 <TextBox x:Name="StartTime" Width="70" Margin="8,4,0,4" ToolTip="{c:Tip Title=Uhrzeit, Text='Beginn des Termins.', Tip='Erlaubt sind z. B. 9, 9:30, 09.30 oder 0930.'}"/>
-                <TextBlock Text="Uhr" Margin="6,4,0,4"/>
+                <TextBlock Text="{l:T 'Uhr'}" Margin="6,4,0,4"/>
             </StackPanel>
 
-            <TextBlock Grid.Row="2" Text="Ende"/>
+            <TextBlock Grid.Row="2" Text="{l:T 'Ende'}"/>
             <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal">
                 <DatePicker x:Name="EndDate" Width="150"/>
                 <TextBox x:Name="EndTime" Width="70" Margin="8,4,0,4" ToolTip="{c:Tip Title=Uhrzeit, Text='Ende des Termins.', Tip='Erlaubt sind z. B. 10, 10:30, 10.30 oder 1030.'}"/>
-                <TextBlock Text="Uhr" Margin="6,4,0,4"/>
+                <TextBlock Text="{l:T 'Uhr'}" Margin="6,4,0,4"/>
             </StackPanel>
 
-            <CheckBox x:Name="AllDayBox" Grid.Row="3" Grid.Column="1" Content="Ganztägig"
+            <CheckBox x:Name="AllDayBox" Grid.Row="3" Grid.Column="1" Content="{l:T 'Ganztägig'}"
                       Checked="AllDay_Changed" Unchecked="AllDay_Changed"/>
 
-            <TextBlock Grid.Row="4" Text="Ort"/>
+            <TextBlock Grid.Row="4" Text="{l:T 'Ort'}"/>
             <TextBox x:Name="LocationBox" Grid.Row="4" Grid.Column="1"/>
 
-            <TextBlock Grid.Row="5" Text="Kategorie"/>
+            <TextBlock Grid.Row="5" Text="{l:T 'Kategorie'}"/>
             <ComboBox x:Name="CategoryBox" Grid.Row="5" Grid.Column="1" IsEditable="True" Width="220" HorizontalAlignment="Left"/>
 
-            <TextBlock Grid.Row="6" Text="Erinnerung"/>
+            <TextBlock Grid.Row="6" Text="{l:T 'Erinnerung'}"/>
             <ComboBox x:Name="AlarmBox" ToolTip="{c:Tip Title=Erinnerung, Text='Zeigt zur gewählten Zeit vor Beginn einen Hinweis mit Signalton an, solange der Organizer läuft.'}" Grid.Row="6" Grid.Column="1" Width="220" HorizontalAlignment="Left"/>
 
-            <TextBlock Grid.Row="7" Text="Wiederholung"/>
+            <TextBlock Grid.Row="7" Text="{l:T 'Wiederholung'}"/>
             <StackPanel Grid.Row="7" Grid.Column="1" Orientation="Horizontal">
                 <ComboBox x:Name="RepeatBox" ToolTip="{c:Tip Title=Wiederholung, Text='Macht den Termin zur Serie: täglich, wöchentlich, monatlich oder jährlich.', Tip='Serientermine werden als Ganzes bearbeitet und gelöscht.'}" Width="150" SelectionChanged="RepeatBox_Changed"/>
-                <TextBlock Text="bis" Margin="12,4,8,4"/>
+                <TextBlock Text="{l:T 'bis'}" Margin="12,4,8,4"/>
                 <DatePicker x:Name="RepeatUntil" Width="150" ToolTip="{c:Tip Title='Wiederholen bis', Text='Letzter Tag der Terminserie.', Tip='Leer lassen für eine Serie ohne Ende.'}"/>
             </StackPanel>
 
-            <TextBlock Grid.Row="8" Text="Notizen" VerticalAlignment="Top" Margin="0,8,10,4"/>
+            <TextBlock Grid.Row="8" Text="{l:T 'Notizen'}" VerticalAlignment="Top" Margin="0,8,10,4"/>
             <TextBox x:Name="NotesBox" Grid.Row="8" Grid.Column="1" Height="100" AcceptsReturn="True"
                      TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top"/>
         </Grid>

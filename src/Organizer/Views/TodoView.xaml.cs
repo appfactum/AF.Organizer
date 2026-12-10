@@ -5,6 +5,7 @@ using System.Windows.Input;
 using Organizer.Controls;
 using Organizer.Data;
 using Organizer.Services;
+using static Organizer.Services.Loc;
 
 namespace Organizer.Views;
 
@@ -24,7 +25,7 @@ public partial class TodoView : UserControl, ISection
         _toolbar = BuildToolbar();
     }
 
-    public string Title => "Aufgaben";
+    public string Title => T("Aufgaben");
     public FrameworkElement? Toolbar => _toolbar;
     public event EventHandler<string>? StatusChanged;
 
@@ -33,14 +34,14 @@ public partial class TodoView : UserControl, ISection
         var panel = new StackPanel { Orientation = Orientation.Horizontal };
         panel.Children.Add(new TextBlock
         {
-            Text = "Gruppieren nach:", Foreground = Palette.FromHex("#C9BFA8"),
+            Text = T("Gruppieren nach:"), Foreground = Palette.FromHex("#C9BFA8"),
             VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0)
         });
         var combo = new ComboBox
         {
             Width = 130, VerticalAlignment = VerticalAlignment.Center,
-            ItemsSource = new[] { "Status", "Priorität", "Kategorie" }, SelectedIndex = 0,
-            ToolTip = new SuperTip("Gruppieren nach", "Ordnet die offenen Aufgaben nach Status (überfällig, heute, demnächst …), nach Priorität oder nach Kategorie.", null)
+            ItemsSource = new[] { T("Status"), T("Priorität"), T("Kategorie") }, SelectedIndex = 0,
+            ToolTip = new SuperTip(T("Gruppieren nach"), T("Ordnet die offenen Aufgaben nach Status (überfällig, heute, demnächst …), nach Priorität oder nach Kategorie."), null)
         };
         combo.SelectionChanged += (_, _) =>
         {
@@ -50,7 +51,7 @@ public partial class TodoView : UserControl, ISection
         panel.Children.Add(combo);
 
         var add = new Button { Content = "＋ Neue Aufgabe", Style = (Style)FindResource("ToolTextButton"), Margin = new Thickness(18, 0, 0, 0),
-            ToolTip = new SuperTip("Neue Aufgabe", "Legt eine neue Aufgabe an, standardmäßig heute fällig mit mittlerer Priorität.", "Doppelklick auf eine freie Stelle der linken Seite legt ebenfalls eine Aufgabe an.", "Strg+N") };
+            ToolTip = new SuperTip(T("Neue Aufgabe"), T("Legt eine neue Aufgabe an, standardmäßig heute fällig mit mittlerer Priorität."), T("Doppelklick auf eine freie Stelle der linken Seite legt ebenfalls eine Aufgabe an."), "Strg+N") };
         add.Click += (_, _) => NewItem();
         panel.Children.Add(add);
         return panel;
@@ -91,7 +92,7 @@ public partial class TodoView : UserControl, ISection
         }
 
         int overdue = open.Count(t => t.IsOverdue);
-        SummaryText.Text = $"{open.Count} offen · {overdue} überfällig · {done.Count} erledigt";
+        SummaryText.Text = F("{0} offen · {1} überfällig · {2} erledigt", open.Count, overdue, done.Count);
         StatusChanged?.Invoke(this, SummaryText.Text);
     }
 
@@ -113,7 +114,7 @@ public partial class TodoView : UserControl, ISection
     public void DeleteSelected()
     {
         if (_selected == null) return;
-        if (!Ui.Confirm($"Aufgabe „{_selected.Title}“ wirklich löschen?")) return;
+        if (!Ui.Confirm(F("Aufgabe „{0}“ wirklich löschen?", _selected.Title))) return;
         AppServices.Repo.DeleteTodo(_selected.Id);
         _selected = null;
         Refresh();
@@ -162,22 +163,22 @@ public partial class TodoView : UserControl, ISection
             case GroupMode.Priority:
                 return t.Priority switch
                 {
-                    1 => ("Priorität hoch", 0),
-                    2 => ("Priorität mittel", 1),
-                    3 => ("Priorität niedrig", 2),
-                    _ => ("Ohne Priorität", 3)
+                    1 => (T("Priorität hoch"), 0),
+                    2 => (T("Priorität mittel"), 1),
+                    3 => (T("Priorität niedrig"), 2),
+                    _ => (T("Ohne Priorität"), 3)
                 };
             case GroupMode.Category:
-                if (string.IsNullOrWhiteSpace(t.Category)) return ("Ohne Kategorie", 999);
+                if (string.IsNullOrWhiteSpace(t.Category)) return (T("Ohne Kategorie"), 999);
                 int index = Array.FindIndex(Categories.Names, n => string.Equals(n, t.Category, StringComparison.CurrentCultureIgnoreCase));
-                return (t.Category, index < 0 ? 500 : index);
+                return (Display(t.Category), index < 0 ? 500 : index);
             default:
                 var today = DateTime.Today;
-                if (t.DueDate is not DateTime due) return ("Ohne Fälligkeitsdatum", 4);
-                if (due.Date < today) return ("Überfällig", 0);
-                if (due.Date == today) return ("Heute fällig", 1);
-                if (due.Date <= today.AddDays(7)) return ("In den nächsten 7 Tagen", 2);
-                return ("Später", 3);
+                if (t.DueDate is not DateTime due) return (T("Ohne Fälligkeitsdatum"), 4);
+                if (due.Date < today) return (T("Überfällig"), 0);
+                if (due.Date == today) return (T("Heute fällig"), 1);
+                if (due.Date <= today.AddDays(7)) return (T("In den nächsten 7 Tagen"), 2);
+                return (T("Später"), 3);
         }
     }
 
@@ -189,7 +190,7 @@ public partial class TodoView : UserControl, ISection
         bool completed = box.IsChecked == true;
         AppServices.Repo.SetTodoCompleted(t.Id, completed);
         _selected = t;
-        StatusChanged?.Invoke(this, completed ? $"„{t.Title}“ erledigt ✓" : $"„{t.Title}“ wieder offen");
+        StatusChanged?.Invoke(this, completed ? F("„{0}“ erledigt ✓", t.Title) : F("„{0}“ wieder offen", t.Title));
         Dispatcher.Post(Refresh);
     }
 

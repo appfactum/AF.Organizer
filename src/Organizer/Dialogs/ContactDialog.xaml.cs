@@ -1,6 +1,7 @@
 using System.Windows;
 using Organizer.Data;
 using Organizer.Services;
+using static Organizer.Services.Loc;
 
 namespace Organizer.Dialogs;
 
@@ -13,9 +14,9 @@ public partial class ContactDialog : Window
     {
         InitializeComponent();
         _contact = contact;
-        Title = contact.Id == 0 ? "Neue Adresse" : $"Adresse bearbeiten – {contact.DisplayName}";
-        SalutationBox.ItemsSource = new[] { "Herr", "Frau", "Divers", "Dr.", "Prof." };
-        CategoryBox.ItemsSource = Categories.Names;
+        Title = contact.Id == 0 ? T("Neue Adresse") : F("Adresse bearbeiten – {0}", contact.DisplayName);
+        SalutationBox.ItemsSource = new[] { T("Herr"), T("Frau"), T("Divers"), T("Dr."), T("Prof.") };
+        CategoryBox.ItemsSource = DisplayList(Categories.Names);
         DataContext = contact;
 
         Loaded += (_, _) => FirstNameBox.Focus();
@@ -26,7 +27,7 @@ public partial class ContactDialog : Window
         if (string.IsNullOrWhiteSpace(_contact.LastName) && string.IsNullOrWhiteSpace(_contact.FirstName)
             && string.IsNullOrWhiteSpace(_contact.Company))
         {
-            Ui.Warn(this, "Bitte mindestens einen Namen oder eine Firma eingeben.");
+            Ui.Warn(this, T("Bitte mindestens einen Namen oder eine Firma eingeben."));
             FirstNameBox.Focus();
             return;
         }

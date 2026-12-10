@@ -1,5 +1,6 @@
 using FirebirdSql.Data.FirebirdClient;
 using Organizer.Services;
+using static Organizer.Services.Loc;
 
 namespace Organizer.Data;
 
@@ -635,7 +636,7 @@ public sealed class OrganizerRepository
         hits.AddRange(Query(
             "SELECT ID, TITLE, MODIFIED_TS FROM NOTE_PAGES WHERE TITLE CONTAINING @q1 OR CONTENT CONTAINING @q2",
             r => new SearchHit(SectionKind.Notepad, r.Int("ID"), r.DtN("MODIFIED_TS"),
-                               string.IsNullOrWhiteSpace(r.Str("TITLE")) ? "(ohne Titel)" : r.Str("TITLE")), Q(text, 2)));
+                               string.IsNullOrWhiteSpace(r.Str("TITLE")) ? T("(ohne Titel)") : r.Str("TITLE")), Q(text, 2)));
 
         hits.AddRange(Query(
             "SELECT ID, TITLE, A_DAY, A_MONTH FROM ANNIVERSARIES WHERE TITLE CONTAINING @q1 OR NOTES CONTAINING @q2 OR CATEGORY CONTAINING @q3",

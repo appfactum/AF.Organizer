@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Media;
 using Organizer.Services;
+using static Organizer.Services.Loc;
 
 namespace Organizer.Data;
 
@@ -128,11 +129,11 @@ public sealed class TodoItem
         get
         {
             if (Completed)
-                return CompletedOn is DateTime c ? $"erledigt {c:dd.MM.}" : "erledigt";
+                return CompletedOn is DateTime c ? F("erledigt {0:dd.MM.}", c) : T("erledigt");
             if (DueDate is not DateTime d) return "";
-            if (d.Date == DateTime.Today) return "heute";
-            if (d.Date == DateTime.Today.AddDays(1)) return "morgen";
-            return d.ToString("ddd dd.MM.yy");
+            if (d.Date == DateTime.Today) return T("heute");
+            if (d.Date == DateTime.Today.AddDays(1)) return T("morgen");
+            return d.ToString(Fmt("ddd dd.MM.yy"));
         }
     }
 
@@ -155,10 +156,10 @@ public sealed class TodoItem
         get
         {
             var lines = new List<string> { Title };
-            if (StartDate is DateTime s) lines.Add($"Beginn: {s:dd.MM.yyyy}");
-            if (DueDate is DateTime d) lines.Add($"Fällig: {d:dd.MM.yyyy}");
-            if (Priority > 0) lines.Add($"Priorität: {Palette.PriorityName(Priority)}");
-            if (!string.IsNullOrWhiteSpace(Category)) lines.Add($"Kategorie: {Category}");
+            if (StartDate is DateTime s) lines.Add(F("Beginn: {0:dd.MM.yyyy}", s));
+            if (DueDate is DateTime d) lines.Add(F("Fällig: {0:dd.MM.yyyy}", d));
+            if (Priority > 0) lines.Add(F("Priorität: {0}", Palette.PriorityName(Priority)));
+            if (!string.IsNullOrWhiteSpace(Category)) lines.Add(F("Kategorie: {0}", T(Category)));
             if (!string.IsNullOrWhiteSpace(Notes)) lines.Add(Notes.Trim());
             return string.Join(Environment.NewLine, lines);
         }
@@ -212,7 +213,7 @@ public sealed class Contact
             if (!string.IsNullOrWhiteSpace(LastName))
                 return string.IsNullOrWhiteSpace(FirstName) ? LastName : $"{LastName}, {FirstName}";
             if (!string.IsNullOrWhiteSpace(FirstName)) return FirstName;
-            return string.IsNullOrWhiteSpace(Company) ? "(ohne Namen)" : Company;
+            return string.IsNullOrWhiteSpace(Company) ? T("(ohne Namen)") : Company;
         }
     }
 
@@ -312,7 +313,7 @@ public sealed class NotePage : INotifyPropertyChanged
         set { _pageNumber = value; OnChanged(); }
     }
 
-    public string DisplayTitle => string.IsNullOrWhiteSpace(Title) ? "(ohne Titel)" : Title;
+    public string DisplayTitle => string.IsNullOrWhiteSpace(Title) ? T("(ohne Titel)") : Title;
 
     public event PropertyChangedEventHandler? PropertyChanged;
     void OnChanged([CallerMemberName] string? name = null)
@@ -349,5 +350,5 @@ public sealed class Anniversary
 public sealed record SearchHit(SectionKind Section, int Id, DateTime? Date, string Text)
 {
     public string SectionTitle => SectionCatalog.Get(Section).Title;
-    public string DateText => Date?.ToString("dd.MM.yyyy") ?? "";
+    public string DateText => Date?.ToString(Fmt("dd.MM.yyyy")) ?? "";
 }

@@ -4,6 +4,7 @@ using System.Windows.Threading;
 using Organizer.Controls;
 using Organizer.Data;
 using Organizer.Services;
+using static Organizer.Services.Loc;
 
 namespace Organizer.Views;
 
@@ -28,13 +29,13 @@ public partial class NotepadView : UserControl, ISection
         var add = new Button
         {
             Content = "＋ Neue Seite", Style = (Style)FindResource("ToolTextButton"),
-            ToolTip = new SuperTip("Neue Seite", "Fügt am Ende des Notizbuchs eine neue Seite ein.", "Seiten werden beim Schreiben automatisch gespeichert.", "Strg+N")
+            ToolTip = new SuperTip(T("Neue Seite"), T("Fügt am Ende des Notizbuchs eine neue Seite ein."), T("Seiten werden beim Schreiben automatisch gespeichert."), "Strg+N")
         };
         add.Click += (_, _) => NewItem();
         _toolbar.Children.Add(add);
     }
 
-    public string Title => "Notizbuch";
+    public string Title => T("Notizbuch");
     public FrameworkElement? Toolbar => _toolbar;
     public event EventHandler<string>? StatusChanged;
 
@@ -47,7 +48,7 @@ public partial class NotepadView : UserControl, ISection
         SaveCurrent();
         var page = new NotePage
         {
-            Title = "Neue Seite",
+            Title = T("Neue Seite"),
             SortOrder = _pages.Count == 0 ? 1 : _pages.Max(p => p.SortOrder) + 1,
             Modified = DateTime.Now
         };
@@ -69,7 +70,7 @@ public partial class NotepadView : UserControl, ISection
     public void DeleteSelected()
     {
         if (_current == null) return;
-        if (!Ui.Confirm($"Seite „{_current.DisplayTitle}“ wirklich aus dem Notizbuch entfernen?")) return;
+        if (!Ui.Confirm(F("Seite „{0}“ wirklich aus dem Notizbuch entfernen?", _current.DisplayTitle))) return;
         int index = _pages.IndexOf(_current);
         AppServices.Repo.DeleteNote(_current.Id);
         _current = null;
@@ -96,7 +97,7 @@ public partial class NotepadView : UserControl, ISection
         _pages = AppServices.Repo.GetNotes();
         if (_pages.Count == 0)
         {
-            var first = new NotePage { Title = "Notizen", SortOrder = 1, Modified = DateTime.Now };
+            var first = new NotePage { Title = T("Notizen"), SortOrder = 1, Modified = DateTime.Now };
             AppServices.Repo.SaveNote(first);
             _pages.Add(first);
         }
@@ -110,7 +111,7 @@ public partial class NotepadView : UserControl, ISection
         PageList.SelectedItem = select;
         PageList.ScrollIntoView(select);
         if (!ReferenceEquals(select, _current)) Load(select);
-        StatusChanged?.Invoke(this, $"{_pages.Count} Seite(n) im Notizbuch");
+        StatusChanged?.Invoke(this, F("{0} Seite(n) im Notizbuch", _pages.Count));
     }
 
     void SelectIndex(int index)
@@ -131,7 +132,7 @@ public partial class NotepadView : UserControl, ISection
         EditorPanel.IsEnabled = page != null;
         PageLink.Target = page?.Link;
         PageLink.UpdateVisual(); // Anzahl auch bei unverändertem Ziel aktualisieren
-        Book.RightHeader = page == null ? "" : $"Seite {page.PageNumber} von {_pages.Count}";
+        Book.RightHeader = page == null ? "" : F("Seite {0} von {1}", page.PageNumber, _pages.Count);
         UpdateModifiedText();
     }
 
@@ -151,7 +152,7 @@ public partial class NotepadView : UserControl, ISection
     {
         ModifiedText.Text = _current == null || _current.Modified == DateTime.MinValue
             ? ""
-            : $"Zuletzt geändert: {_current.Modified:dd.MM.yyyy HH:mm}";
+            : F("Zuletzt geändert: {0:dd.MM.yyyy HH:mm}", _current.Modified);
     }
 
     // ------------------------------------------------------------ Ereignisse

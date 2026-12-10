@@ -8,6 +8,7 @@ using System.Windows.Shapes;
 using System.Windows.Threading;
 using Organizer.Controls;
 using Organizer.Data;
+using static Organizer.Services.Loc;
 
 namespace Organizer.Services;
 
@@ -73,8 +74,8 @@ public static class LinkService
 
         bool added = AppServices.Repo.AddLink(first, second);
         Changed?.Invoke(added
-            ? $"Verknüpft: „{a.Title}“ ({a.Section.Title}) ↔ „{b.Title}“ ({b.Section.Title})"
-            : $"„{a.Title}“ und „{b.Title}“ sind bereits verknüpft.");
+            ? F("Verknüpft: „{0}“ ({1}) ↔ „{2}“ ({3})", a.Title, a.Section.Title, b.Title, b.Section.Title)
+            : F("„{0}“ und „{1}“ sind bereits verknüpft.", a.Title, b.Title));
     }
 
     public static void Unlink(LinkRef first, LinkRef second)
@@ -82,7 +83,7 @@ public static class LinkService
         AppServices.Repo.RemoveLink(first, second);
         var a = Describe(first);
         var b = Describe(second);
-        Changed?.Invoke($"Verknüpfung gelöst: „{a?.Title}“ ↔ „{b?.Title}“");
+        Changed?.Invoke(F("Verknüpfung gelöst: „{0}“ ↔ „{1}“", a?.Title, b?.Title));
     }
 
     /// <summary>Alle mit dem Eintrag verknüpften Elemente (verwaiste Verknüpfungen werden entfernt).</summary>
@@ -110,45 +111,46 @@ public static class LinkService
             {
                 var a = repo.GetAppointment(item.Id);
                 if (a == null) return null;
-                var when = a.AllDay ? $"{a.Start:ddd dd.MM.yyyy}, ganztägig" : $"{a.Start:ddd dd.MM.yyyy, HH:mm} Uhr";
-                if (a.IsRecurring) when += " · Serie";
+                var when = a.AllDay ? F("{0:ddd dd.MM.yyyy}, ganztägig", a.Start) : F("{0:ddd dd.MM.yyyy, HH:mm} Uhr", a.Start);
+                if (a.IsRecurring) when += T(" · Serie");
                 return new LinkInfo(item, a.Title, when);
             }
             case SectionKind.Todo:
             {
                 var t = repo.GetTodo(item.Id);
                 if (t == null) return null;
-                var detail = t.DueDate is DateTime due ? $"fällig {due:dd.MM.yyyy}" : "ohne Fälligkeit";
-                if (t.Completed) detail += " · erledigt";
+                var detail = t.DueDate is DateTime due ? F("fällig {0:dd.MM.yyyy}", due) : T("ohne Fälligkeit");
+                if (t.Completed) detail += T(" · erledigt");
                 return new LinkInfo(item, t.Title, detail);
             }
             case SectionKind.Contacts:
             {
                 var c = repo.GetContact(item.Id);
                 if (c == null) return null;
-                var detail = new[] { c.CompanyLine, c.PrimaryPhone, c.City }.FirstOrDefault(s => !string.IsNullOrWhiteSpace(s)) ?? "Adresse";
+                var detail = new[] { c.CompanyLine, c.PrimaryPhone, c.City }.FirstOrDefault(s => !string.IsNullOrWhiteSpace(s)) ?? T("Adresse");
                 return new LinkInfo(item, c.DisplayName, detail);
             }
             case SectionKind.Planner:
             {
                 var e = repo.GetPlannerEvent(item.Id);
                 if (e == null) return null;
-                return new LinkInfo(item, e.Title, $"{e.StartDate:dd.MM.} – {e.EndDate:dd.MM.yyyy} · {e.Kind}");
+                return new LinkInfo(item, e.Title, F("{0:dd.MM.} – {1:dd.MM.yyyy} · {2}", e.StartDate, e.EndDate, Loc.Display(e.Kind)));
             }
             case SectionKind.Notepad:
             {
                 var n = repo.GetNote(item.Id);
                 if (n == null) return null;
                 return new LinkInfo(item, n.DisplayTitle,
-                    n.Modified == DateTime.MinValue ? "Notizbuch" : $"Notizbuch · geändert {n.Modified:dd.MM.yyyy}");
+                    n.Modified == DateTime.MinValue ? T("Notizbuch") : F("Notizbuch · geändert {0:dd.MM.yyyy}", n.Modified));
             }
             case SectionKind.Anniversary:
             {
                 var a = repo.GetAnniversary(item.Id);
                 if (a == null) return null;
                 return new LinkInfo(item, a.Title,
-                    $"{a.Day:00}.{a.Month:00}." + (a.Year is int y ? y.ToString() : "") +
-                    (string.IsNullOrWhiteSpace(a.Category) ? "" : " · " + a.Category));
+                    (Loc.IsEnglish ? $"{a.Day:00}/{a.Month:00}" + (a.Year is int y1 ? "/" + y1 : "")
+                                   : $"{a.Day:00}.{a.Month:00}." + (a.Year is int y2 ? y2.ToString() : "")) +
+                    (string.IsNullOrWhiteSpace(a.Category) ? "" : " · " + Loc.Display(a.Category)));
             }
             default:
                 return null;
@@ -404,7 +406,7 @@ public static class LinkPopup
         var panel = new StackPanel();
         panel.Children.Add(new TextBlock
         {
-            Text = linked.Count == 0 ? "Keine Verknüpfungen" : $"Verknüpft mit ({linked.Count})",
+            Text = linked.Count == 0 ? T("Keine Verknüpfungen") : F("Verknüpft mit ({0})", linked.Count),
             FontWeight = FontWeights.SemiBold, Foreground = Palette.Ink, Margin = new Thickness(4, 0, 4, 2)
         });
         if (self != null)
@@ -419,8 +421,7 @@ public static class LinkPopup
         {
             panel.Children.Add(new TextBlock
             {
-                Text = "Ziehen Sie das Verknüpfungssymbol mit gedrückter Maustaste auf den Verknüpfungspunkt " +
-                       "eines anderen Eintrags. Beim Verweilen auf Registern oder Eselsohren wird umgeblättert.",
+                Text = T("Ziehen Sie das Verknüpfungssymbol mit gedrückter Maustaste auf den Verknüpfungspunkt eines anderen Eintrags. Beim Verweilen auf Registern oder Eselsohren wird umgeblättert."),
                 TextWrapping = TextWrapping.Wrap, Foreground = Palette.InkSoft, FontSize = 11.5,
                 Margin = new Thickness(4, 2, 4, 2)
             });
@@ -434,7 +435,7 @@ public static class LinkPopup
             {
                 Content = "", FontFamily = Ui.IconFont, FontSize = 10,
                 Style = (Style)Application.Current.FindResource("LinkRowButton"),
-                ToolTip = new SuperTip("Verknüpfung lösen", "Entfernt nur die Verknüpfung – beide Einträge bleiben erhalten."), Padding = new Thickness(6, 4, 6, 4),
+                ToolTip = new SuperTip(T("Verknüpfung lösen"), T("Entfernt nur die Verknüpfung – beide Einträge bleiben erhalten.")), Padding = new Thickness(6, 4, 6, 4),
                 VerticalAlignment = VerticalAlignment.Center
             };
             var target = info.Ref;
@@ -474,8 +475,8 @@ public static class LinkPopup
             {
                 Content = content,
                 Style = (Style)Application.Current.FindResource("LinkRowButton"),
-                ToolTip = new SuperTip($"Zu „{info.Title}“ springen",
-                    $"Wechselt in den Bereich {info.Section.Title}, schlägt die passende Seite auf und markiert den Eintrag.")
+                ToolTip = new SuperTip(F("Zu „{0}“ springen", info.Title),
+                    F("Wechselt in den Bereich {0}, schlägt die passende Seite auf und markiert den Eintrag.", info.Section.Title))
             };
             go.Click += (_, _) =>
             {

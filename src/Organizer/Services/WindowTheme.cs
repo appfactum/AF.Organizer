@@ -72,6 +72,10 @@ public static class WindowTheme
         CommandManager.RegisterClassCommandBinding(typeof(Window), new CommandBinding(SystemCommands.ShowSystemMenuCommand,
             (s, e) => ShowSystemMenu((Window)s, e.OriginalSource as FrameworkElement)));
 
+        // Sprachschalter in der Titelleiste
+        CommandManager.RegisterClassCommandBinding(typeof(Window), new CommandBinding(Controls.WindowChromeEx.ToggleLanguage,
+            (_, _) => Loc.Toggle()));
+
         // Jedes Fenster beim Laden erfassen (Hauptfenster und alle Dialoge)
         EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent,
             new RoutedEventHandler((s, _) => { if (s is Window w) Attach(w); }));

@@ -1,6 +1,7 @@
 using System.Windows;
 using Organizer.Data;
 using Organizer.Dialogs;
+using static Organizer.Services.Loc;
 
 namespace Organizer.Services;
 
@@ -95,24 +96,24 @@ public static class Editors
                 var a = Repo.GetAppointment(entry.Id);
                 if (a == null) return false;
                 var msg = a.IsRecurring
-                    ? $"Der Termin „{a.Title}“ ist ein Serientermin.\nSoll die gesamte Serie gelöscht werden?"
-                    : $"Termin „{a.Title}“ wirklich löschen?";
+                    ? F("Der Termin „{0}“ ist ein Serientermin.\nSoll die gesamte Serie gelöscht werden?", a.Title)
+                    : F("Termin „{0}“ wirklich löschen?", a.Title);
                 if (!Ui.Confirm(msg)) return false;
                 Repo.DeleteAppointment(a.Id);
                 return true;
             case EntryKind.Todo:
-                if (!Ui.Confirm("Aufgabe wirklich löschen?")) return false;
+                if (!Ui.Confirm(T("Aufgabe wirklich löschen?"))) return false;
                 Repo.DeleteTodo(entry.Id);
                 return true;
             case EntryKind.Anniversary:
-                if (!Ui.Confirm("Jahrestag wirklich löschen?")) return false;
+                if (!Ui.Confirm(T("Jahrestag wirklich löschen?"))) return false;
                 Repo.DeleteAnniversary(entry.Id);
                 return true;
             case EntryKind.Birthday:
-                Ui.Info("Geburtstage stammen aus den Adressen. Bitte das Geburtsdatum in der Adresskarte ändern.");
+                Ui.Info(T("Geburtstage stammen aus den Adressen. Bitte das Geburtsdatum in der Adresskarte ändern."));
                 return false;
             default:
-                Ui.Info("Feiertage können nicht gelöscht werden.");
+                Ui.Info(T("Feiertage können nicht gelöscht werden."));
                 return false;
         }
     }

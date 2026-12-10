@@ -6,6 +6,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using Organizer.Services;
+using static Organizer.Services.Loc;
 
 namespace Organizer.Dialogs;
 
@@ -29,7 +30,7 @@ public partial class AboutWindow : Window
         var file = AppServices.Db?.FilePath;
         CopyrightText.Text = Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyCopyrightAttribute>()?.Copyright
                              ?? "© 2026 Heiko Müller, Softwareentwicklung";
-        CopyrightText.ToolTip = file == null ? null : $"Geöffnete Datei: {file}";
+        CopyrightText.ToolTip = file == null ? null : F("Geöffnete Datei: {0}", file);
     }
 
     /// <summary>Öffnet das Info-Fenster über dem angegebenen Fenster.</summary>

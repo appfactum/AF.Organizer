@@ -6,6 +6,7 @@ using Microsoft.Win32;
 using Organizer.Controls;
 using Organizer.Data;
 using Organizer.Services;
+using static Organizer.Services.Loc;
 
 namespace Organizer.Dialogs;
 
@@ -18,24 +19,44 @@ public partial class StartupDialog : Window
 {
     public string? SelectedPath { get; private set; }
 
-    public StartupDialog(string reason)
+    readonly Func<string> _reason;
+
+    /// <param name="reason">Hinweis, warum der Dialog erscheint (leer: kein Hinweis). Als Funktion,
+    /// damit er nach einem Sprachwechsel in der neuen Sprache erzeugt werden kann.</param>
+    public StartupDialog(Func<string> reason)
     {
         InitializeComponent();
-
-        ReasonText.Text = reason;
-        ReasonBorder.Visibility = string.IsNullOrWhiteSpace(reason) ? Visibility.Collapsed : Visibility.Visible;
-
-        var defaultPath = AppSettings.DefaultDatabasePath;
-        DefaultPathText.Text = defaultPath;
-        DefaultTitle.Text = File.Exists(defaultPath)
-            ? "Standarddatei öffnen"
-            : "Standarddatei anlegen (mit Beispieleinträgen)";
+        _reason = reason;
 
         var settings = AppSettings.Load();
         OpenLastCheck.IsChecked = settings.OpenLastOnStartup;
+        DefaultPathText.Text = AppSettings.DefaultDatabasePath;
 
+        var preferred = BuildTexts();
+        Loaded += (_, _) => preferred.Focus();
+
+        // Sprachumschaltung in der Titelleiste: im Code erzeugte Texte neu aufbauen
+        Loc.LanguageChanged += OnLanguageChanged;
+        Closed += (_, _) => Loc.LanguageChanged -= OnLanguageChanged;
+    }
+
+    void OnLanguageChanged(object? sender, EventArgs e) => BuildTexts().Focus();
+
+    /// <summary>Hinweis, Standarddatei und Liste der zuletzt verwendeten Dateien (sprachabhängig).</summary>
+    /// <returns>Die vorausgewählte Schaltfläche.</returns>
+    Button BuildTexts()
+    {
+        var reason = _reason();
+        ReasonText.Text = reason;
+        ReasonBorder.Visibility = string.IsNullOrWhiteSpace(reason) ? Visibility.Collapsed : Visibility.Visible;
+
+        DefaultTitle.Text = File.Exists(AppSettings.DefaultDatabasePath)
+            ? T("Standarddatei öffnen")
+            : T("Standarddatei anlegen (mit Beispieleinträgen)");
+
+        RecentList.Children.Clear();
         Button? first = null;
-        foreach (var path in settings.ExistingRecent())
+        foreach (var path in AppSettings.Load().ExistingRecent())
         {
             var button = RecentButton(path);
             RecentList.Children.Add(button);
@@ -47,7 +68,7 @@ public partial class StartupDialog : Window
         var preferred = first ?? DefaultButton;
         DefaultButton.IsDefault = preferred == DefaultButton;
         preferred.IsDefault = true;
-        Loaded += (_, _) => preferred.Focus();
+        return preferred;
     }
 
     Button RecentButton(string path)
@@ -60,13 +81,13 @@ public partial class StartupDialog : Window
         }
         catch { isDefault = false; }
         string when;
-        try { when = $" · zuletzt geändert {File.GetLastWriteTime(path):dd.MM.yyyy HH:mm}"; }
+        try { when = F(" · zuletzt geändert {0:dd.MM.yyyy HH:mm}", File.GetLastWriteTime(path)); }
         catch { when = ""; }
 
         var text = new StackPanel();
         text.Children.Add(new TextBlock
         {
-            Text = Path.GetFileNameWithoutExtension(path) + (isDefault ? " (Standarddatei)" : ""),
+            Text = Path.GetFileNameWithoutExtension(path) + (isDefault ? T(" (Standarddatei)") : ""),
             FontWeight = FontWeights.SemiBold, FontSize = 14
         });
         text.Children.Add(new TextBlock
@@ -92,8 +113,8 @@ public partial class StartupDialog : Window
         {
             Style = (Style)FindResource("ChoiceButton"),
             Content = content,
-            ToolTip = new SuperTip("Zuletzt verwendete Datei", $"Öffnet {path}.",
-                "Geschützte Dateien fragen nach dem Kennwort.")
+            ToolTip = new SuperTip(T("Zuletzt verwendete Datei"), F("Öffnet {0}.", path),
+                T("Geschützte Dateien fragen nach dem Kennwort."))
         };
         button.Click += (_, _) => Accept(path);
         return button;
@@ -110,9 +131,7 @@ public partial class StartupDialog : Window
     {
         if (Database.IsNetworkPath(path))
         {
-            Ui.Warn(this, $"Die Datei\n{path}\nliegt auf einem Netzlaufwerk.\n\n" +
-                          "Firebird Embedded kann nur Datenbanken auf lokalen Laufwerken öffnen. " +
-                          "Bitte einen lokalen Speicherort wählen.");
+            Ui.Warn(this, F("Die Datei\n{0}\nliegt auf einem Netzlaufwerk.\n\nFirebird Embedded kann nur Datenbanken auf lokalen Laufwerken öffnen. Bitte einen lokalen Speicherort wählen.", path));
             return false;
         }
         var settings = AppSettings.Load();
@@ -130,8 +149,8 @@ public partial class StartupDialog : Window
     {
         var dialog = new OpenFileDialog
         {
-            Title = "Organizer-Datei öffnen",
-            Filter = "Organizer-Datei (*.fdb)|*.fdb|Alle Dateien (*.*)|*.*",
+            Title = T("Organizer-Datei öffnen"),
+            Filter = T("Organizer-Datei (*.fdb)|*.fdb|Alle Dateien (*.*)|*.*"),
             CheckFileExists = true,
             InitialDirectory = InitialDirectory()
         };
@@ -142,8 +161,8 @@ public partial class StartupDialog : Window
     {
         var dialog = new SaveFileDialog
         {
-            Title = "Neue Organizer-Datei anlegen",
-            Filter = "Organizer-Datei (*.fdb)|*.fdb",
+            Title = T("Neue Organizer-Datei anlegen"),
+            Filter = T("Organizer-Datei (*.fdb)|*.fdb"),
             DefaultExt = ".fdb",
             FileName = "Organizer.fdb",
             OverwritePrompt = false,
@@ -154,7 +173,7 @@ public partial class StartupDialog : Window
         if (File.Exists(dialog.FileName))
         {
             var answer = MessageBox.Show(this,
-                $"Die Datei\n{dialog.FileName}\nexistiert bereits.\n\nSoll sie geöffnet werden?",
+                F("Die Datei\n{0}\nexistiert bereits.\n\nSoll sie geöffnet werden?", dialog.FileName),
                 Title, MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (answer != MessageBoxResult.Yes) return;
         }

@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows;
 using Organizer.Data;
 using Organizer.Services;
+using static Organizer.Services.Loc;
 
 namespace Organizer.Dialogs;
 
@@ -13,7 +14,7 @@ public partial class AnniversaryDialog : Window
     {
         InitializeComponent();
         _anniversary = anniversary;
-        Title = anniversary.Id == 0 ? "Neuer Jahrestag" : "Jahrestag bearbeiten";
+        Title = anniversary.Id == 0 ? T("Neuer Jahrestag") : T("Jahrestag bearbeiten");
 
         TitleBox.Text = anniversary.Title;
         DayBox.ItemsSource = Enumerable.Range(1, 31).ToList();
@@ -21,8 +22,8 @@ public partial class AnniversaryDialog : Window
         MonthBox.ItemsSource = CultureInfo.CurrentCulture.DateTimeFormat.MonthNames.Take(12).ToList();
         MonthBox.SelectedIndex = Math.Clamp(anniversary.Month, 1, 12) - 1;
         YearBox.Text = anniversary.Year?.ToString() ?? "";
-        CategoryBox.ItemsSource = AnniversaryCategories.Names;
-        CategoryBox.Text = anniversary.Category;
+        CategoryBox.ItemsSource = DisplayList(AnniversaryCategories.Names);
+        CategoryBox.Text = Display(anniversary.Category);
         NotesBox.Text = anniversary.Notes;
 
         Loaded += (_, _) =>
@@ -36,7 +37,7 @@ public partial class AnniversaryDialog : Window
     {
         if (string.IsNullOrWhiteSpace(TitleBox.Text))
         {
-            Ui.Warn(this, "Bitte den Anlass eingeben.");
+            Ui.Warn(this, T("Bitte den Anlass eingeben."));
             return;
         }
 
@@ -44,12 +45,12 @@ public partial class AnniversaryDialog : Window
         int day = DayBox.SelectedItem is int d ? d : 1;
         if (month < 1)
         {
-            Ui.Warn(this, "Bitte einen Monat wählen.");
+            Ui.Warn(this, T("Bitte einen Monat wählen."));
             return;
         }
         if (day > DateTime.DaysInMonth(2024, month)) // 2024 = Schaltjahr, damit der 29.02. erlaubt ist
         {
-            Ui.Warn(this, "Diesen Tag gibt es im gewählten Monat nicht.");
+            Ui.Warn(this, T("Diesen Tag gibt es im gewählten Monat nicht."));
             return;
         }
 
@@ -59,7 +60,7 @@ public partial class AnniversaryDialog : Window
         {
             if (!int.TryParse(yearText, out var y) || y < 1 || y > 9999)
             {
-                Ui.Warn(this, "Das Jahr ist ungültig.");
+                Ui.Warn(this, T("Das Jahr ist ungültig."));
                 return;
             }
             year = y;
@@ -69,7 +70,7 @@ public partial class AnniversaryDialog : Window
         _anniversary.Day = day;
         _anniversary.Month = month;
         _anniversary.Year = year;
-        _anniversary.Category = CategoryBox.Text.Trim();
+        _anniversary.Category = Stored(CategoryBox.Text, AnniversaryCategories.Names);
         _anniversary.Notes = NotesBox.Text;
         DialogResult = true;
     }

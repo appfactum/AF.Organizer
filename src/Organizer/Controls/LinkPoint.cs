@@ -4,6 +4,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using Organizer.Data;
 using Organizer.Services;
+using static Organizer.Services.Loc;
 
 namespace Organizer.Controls;
 
@@ -86,17 +87,17 @@ public class LinkPoint : Border
             _icon.SetResourceReference(TextBlock.ForegroundProperty, "SectionAccentBrush");
             _count.SetResourceReference(TextBlock.ForegroundProperty, "SectionAccentBrush");
             _icon.Opacity = 1;
-            ToolTip = new SuperTip($"Verknüpfungen ({count})",
-                "Klicken zeigt die verknüpften Einträge; ein Klick auf einen davon springt dorthin.",
-                "Mit gedrückter Maustaste auf den Verknüpfungspunkt eines anderen Eintrags ziehen, um weitere Verknüpfungen anzulegen.");
+            ToolTip = new SuperTip(F("Verknüpfungen ({0})", count),
+                T("Klicken zeigt die verknüpften Einträge; ein Klick auf einen davon springt dorthin."),
+                T("Mit gedrückter Maustaste auf den Verknüpfungspunkt eines anderen Eintrags ziehen, um weitere Verknüpfungen anzulegen."));
         }
         else
         {
             _icon.Foreground = Palette.InkSoft;
             _icon.Opacity = 0.55;
-            ToolTip = new SuperTip("Verknüpfungspunkt",
-                "Verbindet diesen Eintrag mit anderen – z. B. einen Termin mit einer Adresse oder eine Notiz mit einer Aufgabe.",
-                "Symbol mit gedrückter Maustaste auf den Verknüpfungspunkt eines anderen Eintrags ziehen. Unterwegs auf Registern oder Eselsohren verweilen, um umzublättern.");
+            ToolTip = new SuperTip(T("Verknüpfungspunkt"),
+                T("Verbindet diesen Eintrag mit anderen – z. B. einen Termin mit einer Adresse oder eine Notiz mit einer Aufgabe."),
+                T("Symbol mit gedrückter Maustaste auf den Verknüpfungspunkt eines anderen Eintrags ziehen. Unterwegs auf Registern oder Eselsohren verweilen, um umzublättern."));
         }
     }
 

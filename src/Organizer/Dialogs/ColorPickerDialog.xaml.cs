@@ -4,6 +4,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using Organizer.Controls;
 using Organizer.Services;
+using static Organizer.Services.Loc;
 
 namespace Organizer.Dialogs;
 
@@ -22,7 +23,7 @@ public partial class ColorPickerDialog : Window
     public ColorPickerDialog(string? initialColor, string previewTitle, IEnumerable<string>? recentColors = null)
     {
         InitializeComponent();
-        PreviewText.Text = string.IsNullOrWhiteSpace(previewTitle) ? "Vorschau" : previewTitle;
+        PreviewText.Text = string.IsNullOrWhiteSpace(previewTitle) ? T("Vorschau") : previewTitle;
 
         // Palette: 11 Farbtöne in 4 Helligkeitsstufen + Graustufen
         foreach (var (s, l) in new[] { (0.70, 0.84), (0.62, 0.72), (0.55, 0.58), (0.55, 0.42) })
@@ -52,7 +53,7 @@ public partial class ColorPickerDialog : Window
             Background = new SolidColorBrush(color), CornerRadius = new CornerRadius(3),
             BorderBrush = Palette.Rule, BorderThickness = new Thickness(1),
             Cursor = Cursors.Hand, Tag = color,
-            ToolTip = new SuperTip(hex, "Klicken übernimmt diese Farbe, Doppelklick übernimmt sie und schließt den Dialog.")
+            ToolTip = new SuperTip(hex, T("Klicken übernimmt diese Farbe, Doppelklick übernimmt sie und schließt den Dialog."))
         };
         swatch.MouseLeftButtonDown += (_, e) =>
         {
@@ -108,7 +109,7 @@ public partial class ColorPickerDialog : Window
     {
         if (PlannerKeys.NormalizeColor(HexBox.Text) is null)
         {
-            Ui.Warn(this, "Der Farbwert ist ungültig. Beispiel: #7FB3D5");
+            Ui.Warn(this, T("Der Farbwert ist ungültig. Beispiel: #7FB3D5"));
             HexBox.Focus();
             return;
         }
