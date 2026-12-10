@@ -7,6 +7,24 @@ Die Oberfläche bildet das klassische Ringbuch nach: Ledereinband, zwei Papierse
 Ringbindung, farbige Register, die beim Blättern von rechts nach links wandern, und
 Eselsohren zum Umblättern.
 
+## Screenshots
+
+### Kalender
+<picture>
+  <img src="docs/screenshot1.png" alt="Kalender" width="100%">
+</picture> 
+
+### Jahresplanung
+<picture>
+  <img src="docs/screenshot2.png" alt="Planer" width="100%">
+</picture> 
+
+### Aufgaben
+<picture>
+  <img src="docs/screenshot3.png" alt="Aufgaben" width="100%">
+</picture> 
+
+
 ## Bereiche (Register)
 
 | Register | Funktionen |
