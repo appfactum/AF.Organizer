@@ -1,0 +1,67 @@
+<UserControl x:Class="Organizer.Views.TodoView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:Organizer.Controls"
+             xmlns:d="clr-namespace:Organizer.Data">
+    <UserControl.Resources>
+        <DataTemplate x:Key="TodoTemplate" DataType="{x:Type d:TodoItem}">
+            <Grid Margin="0,3" Background="Transparent" ToolTip="{Binding ToolTipText}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="28"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <CheckBox IsChecked="{Binding Completed, Mode=OneWay}" Click="Check_Click"
+                          VerticalAlignment="Center" Margin="0,0,6,0" Focusable="False"
+                          ToolTip="{c:Tip Title='Erledigt', Text='Hakt die Aufgabe ab bzw. öffnet sie wieder. Erledigte Aufgaben wandern auf die rechte Seite.'}"/>
+                <TextBlock Grid.Column="1" Text="{Binding PriorityMark}" Foreground="{Binding PriorityBrush}"
+                           FontWeight="Bold" VerticalAlignment="Center"/>
+                <StackPanel Grid.Column="2">
+                    <TextBlock x:Name="TitleText" Text="{Binding Title}" FontSize="13.5" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding SubText}" FontSize="11" Foreground="{StaticResource InkSoftBrush}"
+                               TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+                <TextBlock Grid.Column="3" Text="{Binding DueText}" Foreground="{Binding DueBrush}"
+                           VerticalAlignment="Center" Margin="10,0,2,0"/>
+                <c:LinkPoint Grid.Column="4" Target="{Binding Link}"/>
+            </Grid>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Completed}" Value="True">
+                    <Setter TargetName="TitleText" Property="TextDecorations" Value="Strikethrough"/>
+                    <Setter TargetName="TitleText" Property="Foreground" Value="{StaticResource InkSoftBrush}"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <c:Spread x:Name="Book" LeftHeader="Offene Aufgaben" RightHeader="Erledigte Aufgaben" ShowPaging="False">
+        <c:Spread.LeftContent>
+            <ListBox x:Name="OpenList" Style="{StaticResource PlainList}" ItemTemplate="{StaticResource TodoTemplate}"
+                     SelectionChanged="List_SelectionChanged" MouseDoubleClick="List_MouseDoubleClick">
+                <ListBox.GroupStyle>
+                    <GroupStyle>
+                        <GroupStyle.HeaderTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,10,0,3">
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding ItemCount}"
+                                               Foreground="{StaticResource InkSoftBrush}" VerticalAlignment="Bottom"/>
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource SubHeaderText}"/>
+                                </DockPanel>
+                            </DataTemplate>
+                        </GroupStyle.HeaderTemplate>
+                    </GroupStyle>
+                </ListBox.GroupStyle>
+            </ListBox>
+        </c:Spread.LeftContent>
+        <c:Spread.RightContent>
+            <DockPanel>
+                <TextBlock x:Name="SummaryText" DockPanel.Dock="Bottom" Foreground="{StaticResource InkSoftBrush}"
+                           FontStyle="Italic" Margin="0,8,0,0"/>
+                <ListBox x:Name="DoneList" Style="{StaticResource PlainList}" ItemTemplate="{StaticResource TodoTemplate}"
+                         SelectionChanged="List_SelectionChanged" MouseDoubleClick="List_MouseDoubleClick"/>
+            </DockPanel>
+        </c:Spread.RightContent>
+    </c:Spread>
+</UserControl>

@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<defs>
+  <linearGradient id="leather" x1="0" y1="0" x2="0.35" y2="1">
+    <stop offset="0" stop-color="#97552F"/><stop offset="0.55" stop-color="#6B3A22"/><stop offset="1" stop-color="#4A2714"/>
+  </linearGradient>
+  <linearGradient id="paper" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#E9DEC3"/><stop offset="0.12" stop-color="#FFFDF4"/><stop offset="1" stop-color="#FAF4E4"/>
+  </linearGradient>
+  <linearGradient id="paperR" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#E9DEC3"/><stop offset="0.10" stop-color="#FBF6E8"/><stop offset="1" stop-color="#FFFDF6"/>
+  </linearGradient>
+  <linearGradient id="paperL" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#FFFDF6"/><stop offset="0.9" stop-color="#FBF6E8"/><stop offset="1" stop-color="#E4D8BD"/>
+  </linearGradient>
+  <linearGradient id="ring" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#FFFFFF"/><stop offset="0.45" stop-color="#D0D0D0"/><stop offset="0.8" stop-color="#8E8E8E"/><stop offset="1" stop-color="#DADADA"/>
+  </linearGradient>
+  <linearGradient id="desk" x1="0" y1="0" x2="0.4" y2="1">
+    <stop offset="0" stop-color="#34466A"/><stop offset="1" stop-color="#121A29"/>
+  </linearGradient>
+  <radialGradient id="glow" cx="0.5" cy="0.25" r="0.7">
+    <stop offset="0" stop-color="#6D8BC0" stop-opacity="0.55"/><stop offset="1" stop-color="#6D8BC0" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="glowLeft" cx="0.18" cy="0.2" r="0.6">
+    <stop offset="0" stop-color="#6D8BC0" stop-opacity="0.55"/><stop offset="1" stop-color="#6D8BC0" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+    <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000" flood-opacity="0.45"/>
+  </filter>
+  <filter id="softshadow" x="-30%" y="-30%" width="160%" height="160%">
+    <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity="0.35"/>
+  </filter>
+</defs>
+<rect width="1920" height="1080" fill="url(#desk)"/>
+<rect width="1920" height="1080" fill="url(#glow)"/>
+<text x="960.0" y="150" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="104" fill="#F3E9D2">Organizer</text>
+<line x1="790.0" y1="186" x2="1130.0" y2="186" stroke="#E3C766" stroke-width="4" stroke-linecap="round"/>
+<g filter="url(#shadow)">
+<rect x="330" y="250" width="1260" height="730" rx="34" fill="url(#leather)"/>
+<rect x="342" y="262" width="1236" height="706" rx="26" fill="none" stroke="#DDAE7C" stroke-opacity="0.5" stroke-width="2.5" stroke-dasharray="9 7"/>
+<rect x="1520" y="320" width="120" height="68" rx="14" fill="#9CC3E6" stroke="#000" stroke-opacity="0.25" stroke-width="2"/>
+<rect x="1520" y="400" width="120" height="68" rx="14" fill="#F2D873" stroke="#000" stroke-opacity="0.25" stroke-width="2"/>
+<rect x="1520" y="480" width="120" height="68" rx="14" fill="#F2AA6B" stroke="#000" stroke-opacity="0.25" stroke-width="2"/>
+<rect x="1520" y="560" width="120" height="68" rx="14" fill="#A8D08D" stroke="#000" stroke-opacity="0.25" stroke-width="2"/>
+<rect x="1520" y="640" width="120" height="68" rx="14" fill="#E9A6B9" stroke="#000" stroke-opacity="0.25" stroke-width="2"/>
+<rect x="1520" y="720" width="120" height="68" rx="14" fill="#BDA8DC" stroke="#000" stroke-opacity="0.25" stroke-width="2"/>
+<rect x="370" y="284" width="536.0" height="662" rx="12" fill="url(#paperL)" stroke="#C5B793" stroke-width="2"/>
+<rect x="974.0" y="284" width="536.0" height="662" rx="12" fill="url(#paperR)" stroke="#C5B793" stroke-width="2"/>
+<rect x="906.0" y="284" width="68" height="662" fill="#3A2213"/>
+<text x="406" y="346" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="34" fill="#2C2A26">Oktober 2026</text>
+<rect x="406" y="362" width="464.0" height="3" fill="#3E76B0"/>
+<text x="406" y="424.0" font-family="Georgia, 'Times New Roman', serif" font-size="38" fill="#2C2A26">26</text>
+<text x="462" y="422.0" font-family="'Segoe UI', Arial, sans-serif" font-size="20" font-weight="600" fill="#7A7263">Montag</text>
+<rect x="410" y="442.0" width="6" height="20" rx="3" fill="#3E76B0"/>
+<rect x="426" y="448.0" width="169" height="9" rx="4.5" fill="#8C847A" fill-opacity="0.5"/>
+<rect x="410" y="472.0" width="6" height="20" rx="3" fill="#4E9A3A"/>
+<rect x="426" y="478.0" width="226" height="9" rx="4.5" fill="#8C847A" fill-opacity="0.5"/>
+<rect x="410" y="502.0" width="6" height="20" rx="3" fill="#C0392B"/>
+<rect x="426" y="508.0" width="282" height="9" rx="4.5" fill="#8C847A" fill-opacity="0.5"/>
+<line x1="406" y1="558.6666666666666" x2="870.0" y2="558.6666666666666" stroke="#D9CFB8" stroke-width="2"/>
+<text x="406" y="604.6666666666666" font-family="Georgia, 'Times New Roman', serif" font-size="38" fill="#2C2A26">27</text>
+<text x="462" y="602.6666666666666" font-family="'Segoe UI', Arial, sans-serif" font-size="20" font-weight="600" fill="#7A7263">Dienstag</text>
+<rect x="410" y="622.6666666666666" width="6" height="20" rx="3" fill="#C0392B"/>
+<rect x="426" y="628.6666666666666" width="226" height="9" rx="4.5" fill="#8C847A" fill-opacity="0.5"/>
+<rect x="410" y="652.6666666666666" width="6" height="20" rx="3" fill="#E08A2C"/>
+<rect x="426" y="658.6666666666666" width="282" height="9" rx="4.5" fill="#8C847A" fill-opacity="0.5"/>
+<line x1="406" y1="739.3333333333333" x2="870.0" y2="739.3333333333333" stroke="#D9CFB8" stroke-width="2"/>
+<text x="406" y="785.3333333333333" font-family="Georgia, 'Times New Roman', serif" font-size="38" fill="#2C2A26">28</text>
+<text x="462" y="783.3333333333333" font-family="'Segoe UI', Arial, sans-serif" font-size="20" font-weight="600" fill="#7A7263">Mittwoch</text>
+<rect x="410" y="803.3333333333333" width="6" height="20" rx="3" fill="#B0486A"/>
+<rect x="426" y="809.3333333333333" width="282" height="9" rx="4.5" fill="#8C847A" fill-opacity="0.5"/>
+<rect x="410" y="833.3333333333333" width="6" height="20" rx="3" fill="#8C8C8C"/>
+<rect x="426" y="839.3333333333333" width="169" height="9" rx="4.5" fill="#8C847A" fill-opacity="0.5"/>
+<line x1="406" y1="919.9999999999999" x2="870.0" y2="919.9999999999999" stroke="#D9CFB8" stroke-width="2"/>
+<text x="1010.0" y="346" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="34" fill="#2C2A26">KW 44</text>
+<rect x="1010.0" y="362" width="464.0" height="3" fill="#3E76B0"/>
+<text x="1010.0" y="424.0" font-family="Georgia, 'Times New Roman', serif" font-size="38" fill="#2C2A26">29</text>
+<text x="1066.0" y="422.0" font-family="'Segoe UI', Arial, sans-serif" font-size="20" font-weight="600" fill="#7A7263">Donnerstag</text>
+<rect x="1014.0" y="442.0" width="6" height="20" rx="3" fill="#3E76B0"/>
+<rect x="1030.0" y="448.0" width="169" height="9" rx="4.5" fill="#8C847A" fill-opacity="0.5"/>
+<line x1="1010.0" y1="558.6666666666666" x2="1474.0" y2="558.6666666666666" stroke="#D9CFB8" stroke-width="2"/>
+<text x="1010.0" y="604.6666666666666" font-family="Georgia, 'Times New Roman', serif" font-size="38" fill="#2C2A26">30</text>
+<text x="1066.0" y="602.6666666666666" font-family="'Segoe UI', Arial, sans-serif" font-size="20" font-weight="600" fill="#7A7263">Freitag</text>
+<rect x="1014.0" y="622.6666666666666" width="6" height="20" rx="3" fill="#C0392B"/>
+<rect x="1030.0" y="628.6666666666666" width="226" height="9" rx="4.5" fill="#8C847A" fill-opacity="0.5"/>
+<rect x="1014.0" y="652.6666666666666" width="6" height="20" rx="3" fill="#E08A2C"/>
+<rect x="1030.0" y="658.6666666666666" width="282" height="9" rx="4.5" fill="#8C847A" fill-opacity="0.5"/>
+<rect x="1014.0" y="682.6666666666666" width="6" height="20" rx="3" fill="#B0486A"/>
+<rect x="1030.0" y="688.6666666666666" width="169" height="9" rx="4.5" fill="#8C847A" fill-opacity="0.5"/>
+<line x1="1010.0" y1="739.3333333333333" x2="1474.0" y2="739.3333333333333" stroke="#D9CFB8" stroke-width="2"/>
+<text x="1010.0" y="785.3333333333333" font-family="Georgia, 'Times New Roman', serif" font-size="38" fill="#2C2A26">31</text>
+<text x="1066.0" y="783.3333333333333" font-family="'Segoe UI', Arial, sans-serif" font-size="20" font-weight="600" fill="#7A7263">Samstag</text>
+<rect x="1014.0" y="803.3333333333333" width="6" height="20" rx="3" fill="#B0486A"/>
+<rect x="1030.0" y="809.3333333333333" width="282" height="9" rx="4.5" fill="#8C847A" fill-opacity="0.5"/>
+<line x1="1010.0" y1="919.9999999999999" x2="1474.0" y2="919.9999999999999" stroke="#D9CFB8" stroke-width="2"/>
+<circle cx="894.0" cy="344" r="7" fill="#4A2E1A"/>
+<circle cx="986.0" cy="344" r="7" fill="#4A2E1A"/>
+<path d="M894.0,347 C894.0,312 986.0,312 986.0,347" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="10" stroke-linecap="round"/>
+<path d="M894.0,344 C894.0,309 986.0,309 986.0,344" fill="none" stroke="url(#ring)" stroke-width="10" stroke-linecap="round"/>
+<circle cx="894.0" cy="408" r="7" fill="#4A2E1A"/>
+<circle cx="986.0" cy="408" r="7" fill="#4A2E1A"/>
+<path d="M894.0,411 C894.0,376 986.0,376 986.0,411" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="10" stroke-linecap="round"/>
+<path d="M894.0,408 C894.0,373 986.0,373 986.0,408" fill="none" stroke="url(#ring)" stroke-width="10" stroke-linecap="round"/>
+<circle cx="894.0" cy="472" r="7" fill="#4A2E1A"/>
+<circle cx="986.0" cy="472" r="7" fill="#4A2E1A"/>
+<path d="M894.0,475 C894.0,440 986.0,440 986.0,475" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="10" stroke-linecap="round"/>
+<path d="M894.0,472 C894.0,437 986.0,437 986.0,472" fill="none" stroke="url(#ring)" stroke-width="10" stroke-linecap="round"/>
+<circle cx="894.0" cy="536" r="7" fill="#4A2E1A"/>
+<circle cx="986.0" cy="536" r="7" fill="#4A2E1A"/>
+<path d="M894.0,539 C894.0,504 986.0,504 986.0,539" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="10" stroke-linecap="round"/>
+<path d="M894.0,536 C894.0,501 986.0,501 986.0,536" fill="none" stroke="url(#ring)" stroke-width="10" stroke-linecap="round"/>
+<circle cx="894.0" cy="600" r="7" fill="#4A2E1A"/>
+<circle cx="986.0" cy="600" r="7" fill="#4A2E1A"/>
+<path d="M894.0,603 C894.0,568 986.0,568 986.0,603" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="10" stroke-linecap="round"/>
+<path d="M894.0,600 C894.0,565 986.0,565 986.0,600" fill="none" stroke="url(#ring)" stroke-width="10" stroke-linecap="round"/>
+<circle cx="894.0" cy="664" r="7" fill="#4A2E1A"/>
+<circle cx="986.0" cy="664" r="7" fill="#4A2E1A"/>
+<path d="M894.0,667 C894.0,632 986.0,632 986.0,667" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="10" stroke-linecap="round"/>
+<path d="M894.0,664 C894.0,629 986.0,629 986.0,664" fill="none" stroke="url(#ring)" stroke-width="10" stroke-linecap="round"/>
+<circle cx="894.0" cy="728" r="7" fill="#4A2E1A"/>
+<circle cx="986.0" cy="728" r="7" fill="#4A2E1A"/>
+<path d="M894.0,731 C894.0,696 986.0,696 986.0,731" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="10" stroke-linecap="round"/>
+<path d="M894.0,728 C894.0,693 986.0,693 986.0,728" fill="none" stroke="url(#ring)" stroke-width="10" stroke-linecap="round"/>
+<circle cx="894.0" cy="792" r="7" fill="#4A2E1A"/>
+<circle cx="986.0" cy="792" r="7" fill="#4A2E1A"/>
+<path d="M894.0,795 C894.0,760 986.0,760 986.0,795" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="10" stroke-linecap="round"/>
+<path d="M894.0,792 C894.0,757 986.0,757 986.0,792" fill="none" stroke="url(#ring)" stroke-width="10" stroke-linecap="round"/>
+<circle cx="894.0" cy="856" r="7" fill="#4A2E1A"/>
+<circle cx="986.0" cy="856" r="7" fill="#4A2E1A"/>
+<path d="M894.0,859 C894.0,824 986.0,824 986.0,859" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="10" stroke-linecap="round"/>
+<path d="M894.0,856 C894.0,821 986.0,821 986.0,856" fill="none" stroke="url(#ring)" stroke-width="10" stroke-linecap="round"/>
+<circle cx="894.0" cy="920" r="7" fill="#4A2E1A"/>
+<circle cx="986.0" cy="920" r="7" fill="#4A2E1A"/>
+<path d="M894.0,923 C894.0,888 986.0,888 986.0,923" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="10" stroke-linecap="round"/>
+<path d="M894.0,920 C894.0,885 986.0,885 986.0,920" fill="none" stroke="url(#ring)" stroke-width="10" stroke-linecap="round"/>
+</g>
+<text x="960.0" y="1040" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="30" fill="#C9BFA8">Termine · Aufgaben · Adressen · Planer · Notizbuch · Jahrestage</text>
+</svg>

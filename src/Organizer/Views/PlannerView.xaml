@@ -1,0 +1,7 @@
+<UserControl x:Class="Organizer.Views.PlannerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:Organizer.Controls"
+             PreviewMouseLeftButtonUp="UserControl_PreviewMouseLeftButtonUp">
+    <c:Spread x:Name="Book"/>
+</UserControl>

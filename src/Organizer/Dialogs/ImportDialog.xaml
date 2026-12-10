@@ -1,0 +1,60 @@
+<Window x:Class="Organizer.Dialogs.ImportDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:Organizer.Controls"
+        Title="Bereiche importieren" Width="540" Style="{StaticResource DialogWindow}" WindowStartupLocation="CenterOwner">
+    <Window.Resources>
+        <Style TargetType="RadioButton">
+            <Setter Property="Margin" Value="0,3"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+    </Window.Resources>
+    <DockPanel Margin="18,14,18,16">
+        <!-- Kopf: Herkunft der Datei -->
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <Border DockPanel.Dock="Left" Width="44" Height="44" CornerRadius="22" Background="#E2F0D8"
+                    Margin="0,0,14,0" VerticalAlignment="Top">
+                <TextBlock Text="&#xE8B5;" FontFamily="{StaticResource IconFont}" FontSize="20" Foreground="#4E8A2E"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <StackPanel>
+                <TextBlock x:Name="FileText" FontWeight="Bold" FontSize="15" Foreground="{StaticResource InkBrush}"
+                           TextWrapping="Wrap"/>
+                <TextBlock x:Name="SourceText" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{StaticResource InkSoftBrush}"/>
+                <TextBlock x:Name="SameOrganizerText" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="#B8901A"
+                           Visibility="Collapsed"
+                           Text="Diese Datei stammt aus der aktuell geöffneten Organizer-Datei."/>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Schaltflächen -->
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="Importieren" IsDefault="True" Style="{StaticResource DialogButton}" Click="Import_Click"/>
+            <Button Content="Abbrechen" IsCancel="True" Style="{StaticResource DialogButton}" Margin="8,0,0,0"/>
+        </StackPanel>
+
+        <!-- Vorgehen bei vorhandenen Einträgen -->
+        <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+            <TextBlock Text="Bereits vorhandene Einträge (gleiche Kennung)" Style="{StaticResource SubHeaderText}" Margin="0,0,0,4"/>
+            <RadioButton x:Name="ModeNewer" IsChecked="True"
+                         Content="aktualisieren, wenn der importierte Stand neuer ist (empfohlen)"
+                         ToolTip="{c:Tip Title='Nur neuere übernehmen', Text='Ein vorhandener Eintrag wird nur überschrieben, wenn er in der Austauschdatei später geändert wurde als hier.', Tip='Ideal zum Abgleich zweier Organizer in beide Richtungen.'}"/>
+            <RadioButton x:Name="ModeAlways"
+                         Content="immer mit dem importierten Stand überschreiben"
+                         ToolTip="{c:Tip Title='Immer überschreiben', Text='Vorhandene Einträge werden ohne Rücksicht auf das Änderungsdatum durch die importierten ersetzt.', Tip='Lokale Änderungen an diesen Einträgen gehen dabei verloren.'}"/>
+            <RadioButton x:Name="ModeOnlyNew"
+                         Content="nicht verändern – nur neue Einträge hinzufügen"
+                         ToolTip="{c:Tip Title='Nur neue hinzufügen', Text='Vorhandene Einträge bleiben unverändert; es werden nur Einträge angelegt, die es hier noch nicht gibt.'}"/>
+            <CheckBox x:Name="LinksBox" IsChecked="True" Margin="0,10,0,0"
+                      ToolTip="{c:Tip Title=Verknüpfungen, Text='Legt die in der Datei enthaltenen Verknüpfungen an, sofern beide Einträge hier vorhanden sind.'}"/>
+        </StackPanel>
+
+        <!-- Bereiche -->
+        <StackPanel>
+            <TextBlock Text="Bereiche" Style="{StaticResource SubHeaderText}" Margin="0,0,0,4"/>
+            <Border BorderBrush="{StaticResource RuleBrush}" BorderThickness="1" CornerRadius="4" Background="#FFFEFA" Padding="10,6">
+                <StackPanel x:Name="SectionPanel"/>
+            </Border>
+        </StackPanel>
+    </DockPanel>
+</Window>

@@ -1,0 +1,177 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Organizer</RootNamespace>
+    <AssemblyName>Organizer</AssemblyName>
+    <!-- Firebird Embedded wird als 64-Bit-Bibliothek ausgeliefert -->
+    <PlatformTarget>x64</PlatformTarget>
+    <!-- Eigenständige Anwendung (self-contained): jeder Build (Debug und Release) bringt die
+         .NET-10-Laufzeit für win-x64 mit, auf dem Zielrechner muss kein .NET installiert sein. -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <!-- Ausgabe weiter unter bin\<Konfiguration>\net10.0-windows (ohne zusätzlichen Unterordner win-x64) -->
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <Version>1.1.0</Version>
+    <Product>Organizer</Product>
+    <Authors>Heiko Müller, Softwareentwicklung</Authors>
+    <Company>Heiko Müller, Softwareentwicklung</Company>
+    <Copyright>© 2026 Heiko Müller, Softwareentwicklung</Copyright>
+    <Description>Persönlicher Organizer im Ringbuch-Stil (Kalender, Aufgaben, Adressen, Planer, Notizbuch, Jahrestage)</Description>
+    <ApplicationIcon>Assets\Organizer.ico</ApplicationIcon>
+    <!-- Per-Monitor-DPI (V2): gestochen scharf auf HighDPI-Displays und beim Wechsel zwischen Monitoren -->
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FirebirdSql.Data.FirebirdClient" Version="10.3.2" />
+  </ItemGroup>
+
+  <!-- Grafiken (Symbol, Info-Dialog) als WPF-Ressourcen einbetten -->
+  <ItemGroup>
+    <None Remove="Assets\**" />
+    <Resource Include="Assets\**" />
+  </ItemGroup>
+
+  <!-- Firebird-Embedded-Dateien (fbclient.dll, plugins\engine13.dll, ICU, firebird.msg …)
+       liegen im Unterordner "firebird" und werden ins Ausgabeverzeichnis kopiert. -->
+  <ItemGroup>
+    <None Update="firebird\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- FFmpeg (ffmpeg.exe + Lizenztexte) liegt im Unterordner "ffmpeg" (tools\Get-FFmpeg.ps1)
+       und wird nach <Ausgabe>\ffmpeg kopiert – und damit auch ins Setup übernommen. -->
+  <ItemGroup>
+    <None Update="ffmpeg\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <Target Name="CheckFFmpeg" BeforeTargets="Build" Condition="!Exists('$(MSBuildProjectDirectory)\ffmpeg\ffmpeg.exe')">
+    <Warning Text="ffmpeg.exe fehlt im Ordner '$(MSBuildProjectDirectory)\ffmpeg'. Bitte einmalig 'tools\Get-FFmpeg.ps1' ausführen (siehe README.md)." />
+  </Target>
+
+  <Target Name="CheckFirebirdEmbedded" BeforeTargets="Build" Condition="!Exists('$(MSBuildProjectDirectory)\firebird\fbclient.dll')">
+    <Warning Text="Firebird Embedded fehlt im Ordner '$(MSBuildProjectDirectory)\firebird'. Bitte einmalig 'tools\Get-FirebirdEmbedded.ps1' ausführen (siehe README.md)." />
+  </Target>
+
+  <!-- ===================================================================== Verteilung
+       Bei jedem Release-Build (dotnet build -c Release bzw. Visual Studio "Release"):
+         1. DistributionPublish: eigenständig (self-contained, win-x64) nach bin\Release\dist-publish
+         2. PostBuild:    Inno-Setup-7-Installer (Post-Build-Ereignis) → artifacts\setup\Organizer-Setup-<Version>.exe
+         3. CreateMsix:   MSIX für den Store  → artifacts\msix\Organizer_<Version>.0_x64.msix
+       Überspringen: -p:SkipSetup=true bzw. -p:SkipMsix=true
+  -->
+  <PropertyGroup>
+    <_IsDistributionBuild Condition="'$(Configuration)' == 'Release' and '$(OrganizerSetupPublish)' != 'true'">true</_IsDistributionBuild>
+    <_RepoRoot>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\..'))</_RepoRoot>
+    <_DotnetHost Condition="'$(DOTNET_HOST_PATH)' != ''">$(DOTNET_HOST_PATH)</_DotnetHost>
+    <_DotnetHost Condition="'$(_DotnetHost)' == ''">dotnet</_DotnetHost>
+    <DistPublishDir>$(MSBuildProjectDirectory)\bin\Release\dist-publish</DistPublishDir>
+
+    <!-- InnoSetup 7: ISCC.exe kommt AUSSCHLIESSLICH aus der Umgebungsvariablen INNOSETUP_ISCC
+         (vollständiger Pfad zur ISCC.exe; ein Ordner mit ISCC.exe wird ebenfalls akzeptiert).
+         Es gibt bewusst keinen Standardpfad als Ersatz. -->
+    <_IsccFromEnv>$(INNOSETUP_ISCC.Replace('"', '').Trim())</_IsccFromEnv>
+    <InnoSetupCompiler Condition="'$(_IsccFromEnv)' != '' and $(_IsccFromEnv.ToLowerInvariant().EndsWith('.exe'))">$(_IsccFromEnv)</InnoSetupCompiler>
+    <InnoSetupCompiler Condition="'$(InnoSetupCompiler)' == '' and '$(_IsccFromEnv)' != ''">$([System.IO.Path]::Combine('$(_IsccFromEnv)', 'ISCC.exe'))</InnoSetupCompiler>
+    <SetupScript>$(_RepoRoot)\installer\Organizer.iss</SetupScript>
+    <SetupOutputDir>$(_RepoRoot)\artifacts\setup</SetupOutputDir>
+
+    <!-- MSIX / Microsoft Store:
+         Die drei Identitätswerte aus Partner Center übernehmen
+         (App → Produktverwaltung → Produktidentität: "Package/Identity/Name",
+          "Package/Identity/Publisher" und "Package/Properties/PublisherDisplayName").
+         Die Platzhalter erzeugen ein Paket, das sich nur zum lokalen Testen eignet. -->
+    <MsixIdentityName Condition="'$(MsixIdentityName)' == ''">Platzhalter.Organizer</MsixIdentityName>
+    <MsixPublisher Condition="'$(MsixPublisher)' == ''">CN=Organizer-Test</MsixPublisher>
+    <MsixPublisherDisplayName Condition="'$(MsixPublisherDisplayName)' == ''">Heiko Müller, Softwareentwicklung</MsixPublisherDisplayName>
+    <!-- Muss exakt dem in Partner Center reservierten App-Namen entsprechen -->
+    <MsixDisplayName Condition="'$(MsixDisplayName)' == ''">Organizer</MsixDisplayName>
+    <!-- Store-Pakete brauchen vier Stellen, die letzte muss 0 sein -->
+    <MsixVersion>$(Version).0</MsixVersion>
+    <MsixOutputDir>$(_RepoRoot)\artifacts\msix</MsixOutputDir>
+    <_MsixLayout>$(MSBuildProjectDirectory)\bin\Release\msix-layout</_MsixLayout>
+    <_MsixWork>$(MSBuildProjectDirectory)\bin\Release\msix-work</_MsixWork>
+  </PropertyGroup>
+
+  <!-- 1. Eigenständig veröffentlichen (eigener Prozess, eigene bin/obj-Ordner "dist-build",
+       damit er sich nicht mit dem laufenden Release-Build in Visual Studio in die Quere kommt) -->
+  <Target Name="DistributionPublish" Condition="'$(_IsDistributionBuild)' == 'true'">
+    <Error Condition="!Exists('$(MSBuildProjectDirectory)\firebird\fbclient.dll')" Text="Für Setup/MSIX fehlt Firebird Embedded im Ordner 'firebird'. Bitte zuerst 'tools\Get-FirebirdEmbedded.ps1' ausführen." />
+    <Error Condition="!Exists('$(MSBuildProjectDirectory)\ffmpeg\ffmpeg.exe')" Text="Für Setup/MSIX fehlt ffmpeg.exe im Ordner 'ffmpeg'. Bitte zuerst 'tools\Get-FFmpeg.ps1' ausführen." />
+    <Message Importance="high" Text="Verteilung: veröffentliche Organizer $(Version) (win-x64, self-contained) …" />
+    <RemoveDir Directories="$(DistPublishDir)" />
+    <Exec Command="&quot;$(_DotnetHost)&quot; publish &quot;$(MSBuildProjectFullPath)&quot; -c Release -r win-x64 --self-contained true -o &quot;$(DistPublishDir)&quot; -p:OrganizerSetupPublish=true &quot;-p:OutputPath=$(MSBuildProjectDirectory)\bin\Release\dist-build\\&quot; &quot;-p:IntermediateOutputPath=$(MSBuildProjectDirectory)\obj\Release\dist-build\\&quot; -nologo" />
+    <!-- Der Programmordner ist nach der Installation schreibgeschützt (Programme bzw. WindowsApps):
+         Embedded-Betrieb hier fest eintragen -->
+    <WriteLinesToFile File="$(DistPublishDir)\firebird\firebird.conf" Lines="# Organizer: nur die eingebettete Engine verwenden;Providers = Engine13;ServerMode = Super" Overwrite="false" />
+  </Target>
+
+  <!-- 2. Setup per Post-Build-Ereignis (Visual Studio: Projekt → Eigenschaften → Build-Ereignisse).
+       Läuft nur in der Konfiguration Release: Erst wird eigenständig veröffentlicht, dann kompiliert
+       Inno Setup 7 das Skript installer\Organizer.iss → artifacts\setup\Organizer-Setup-<Version>.exe -->
+  <Target Name="PostBuild" AfterTargets="PostBuildEvent" DependsOnTargets="DistributionPublish" Condition="'$(_IsDistributionBuild)' == 'true' and '$(SkipSetup)' != 'true'">
+    <Error Condition="'$(_IsccFromEnv)' == ''" Text="Die Umgebungsvariable INNOSETUP_ISCC ist nicht gesetzt. Bitte auf den Pfad der ISCC.exe von Inno Setup 7 setzen (z. B. C:\Program Files\Inno Setup 7\ISCC.exe) und Visual Studio neu starten. Setup überspringen: -p:SkipSetup=true" />
+    <Error Condition="!Exists('$(InnoSetupCompiler)')" Text="INNOSETUP_ISCC zeigt auf '$(InnoSetupCompiler)', dort gibt es keine ISCC.exe. Bitte den Pfad prüfen." />
+    <Message Importance="high" Text="Setup: kompiliere $(SetupScript) mit $(InnoSetupCompiler) …" />
+    <MakeDir Directories="$(SetupOutputDir)" />
+    <Exec Command="&quot;$(InnoSetupCompiler)&quot; /Q &quot;/DAppVersion=$(Version)&quot; &quot;/DAppPublisher=$(Company)&quot; &quot;/DAppCopyright=$(Copyright)&quot; &quot;/DSourceDir=$(DistPublishDir)&quot; &quot;/DOutputDir=$(SetupOutputDir)&quot; &quot;$(SetupScript)&quot;" UseUtf8Encoding="Always" />
+    <Message Importance="high" Text="Setup erstellt: $(SetupOutputDir)\Organizer-Setup-$(Version).exe" />
+  </Target>
+
+  <!-- 3. MSIX für den Microsoft Store -->
+  <Target Name="CreateMsix" AfterTargets="Build" DependsOnTargets="DistributionPublish;_LocateWindowsSdk;_PackMsix" Condition="'$(_IsDistributionBuild)' == 'true' and '$(SkipMsix)' != 'true'" />
+
+  <!-- makeappx.exe / makepri.exe aus dem Windows SDK (höchste installierte Version) oder -p:WindowsSdkBinPath=… -->
+  <Target Name="_LocateWindowsSdk">
+    <ItemGroup>
+      <_MakeAppxCandidate Include="$(MSBuildProgramFiles32)\Windows Kits\10\bin\10.*\x64\makeappx.exe" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_WinSdkBin Condition="'$(WindowsSdkBinPath)' != ''">$(WindowsSdkBinPath)</_WinSdkBin>
+      <_WinSdkBin Condition="'$(WindowsSdkBinPath)' == ''">%(_MakeAppxCandidate.RootDir)%(_MakeAppxCandidate.Directory)</_WinSdkBin>
+      <_MakeAppx>$([System.IO.Path]::Combine('$(_WinSdkBin)', 'makeappx.exe'))</_MakeAppx>
+      <_MakePri>$([System.IO.Path]::Combine('$(_WinSdkBin)', 'makepri.exe'))</_MakePri>
+    </PropertyGroup>
+    <Warning Condition="!Exists('$(_MakeAppx)') or !Exists('$(_MakePri)')" Text="Windows SDK (makeappx.exe/makepri.exe) nicht gefunden – das MSIX-Paket wird übersprungen. Windows SDK installieren oder -p:WindowsSdkBinPath=… angeben." />
+    <Warning Condition="'$(MsixIdentityName)' == 'Platzhalter.Organizer'" Text="MSIX: Es sind noch Platzhalter-Identitätswerte eingetragen (MsixIdentityName/MsixPublisher in Organizer.csproj). Das Paket eignet sich nur zum lokalen Testen, nicht für den Store." />
+  </Target>
+
+  <Target Name="_PackMsix" Condition="Exists('$(_MakeAppx)') and Exists('$(_MakePri)')">
+    <PropertyGroup>
+      <_MsixFile>$(MsixOutputDir)\Organizer_$(MsixVersion)_x64.msix</_MsixFile>
+      <_AppxNs>&lt;Namespace Prefix='m' Uri='http://schemas.microsoft.com/appx/manifest/foundation/windows10' /&gt;&lt;Namespace Prefix='uap' Uri='http://schemas.microsoft.com/appx/manifest/uap/windows10' /&gt;</_AppxNs>
+    </PropertyGroup>
+    <Message Importance="high" Text="MSIX: erstelle Paket $(MsixIdentityName) $(MsixVersion) …" />
+    <RemoveDir Directories="$(_MsixLayout);$(_MsixWork)" />
+
+    <!-- Paketinhalt: veröffentlichte Anwendung + Bilder + Manifest -->
+    <ItemGroup>
+      <_MsixPayload Include="$(DistPublishDir)\**\*" Exclude="$(DistPublishDir)\**\*.pdb" />
+      <_MsixImages Include="$(_RepoRoot)\assets\msix\*.png" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_MsixPayload)" DestinationFiles="@(_MsixPayload->'$(_MsixLayout)\%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Copy SourceFiles="@(_MsixImages)" DestinationFolder="$(_MsixLayout)\Images" />
+    <Copy SourceFiles="$(_RepoRoot)\msix\AppxManifest.xml" DestinationFiles="$(_MsixLayout)\AppxManifest.xml" />
+
+    <XmlPoke XmlInputPath="$(_MsixLayout)\AppxManifest.xml" Namespaces="$(_AppxNs)" Query="/m:Package/m:Identity/@Name" Value="$(MsixIdentityName)" />
+    <XmlPoke XmlInputPath="$(_MsixLayout)\AppxManifest.xml" Namespaces="$(_AppxNs)" Query="/m:Package/m:Identity/@Publisher" Value="$(MsixPublisher)" />
+    <XmlPoke XmlInputPath="$(_MsixLayout)\AppxManifest.xml" Namespaces="$(_AppxNs)" Query="/m:Package/m:Identity/@Version" Value="$(MsixVersion)" />
+    <XmlPoke XmlInputPath="$(_MsixLayout)\AppxManifest.xml" Namespaces="$(_AppxNs)" Query="/m:Package/m:Properties/m:PublisherDisplayName" Value="$(MsixPublisherDisplayName)" />
+    <XmlPoke XmlInputPath="$(_MsixLayout)\AppxManifest.xml" Namespaces="$(_AppxNs)" Query="/m:Package/m:Properties/m:DisplayName" Value="$(MsixDisplayName)" />
+    <XmlPoke XmlInputPath="$(_MsixLayout)\AppxManifest.xml" Namespaces="$(_AppxNs)" Query="/m:Package/m:Applications/m:Application/uap:VisualElements/@DisplayName" Value="$(MsixDisplayName)" />
+
+    <!-- resources.pri: nur die Bilder indizieren (scale-*/targetsize-*-Varianten für Kacheln und Taskleiste) -->
+    <Copy SourceFiles="@(_MsixImages)" DestinationFolder="$(_MsixWork)\pri\Images" />
+    <Exec Command="&quot;$(_MakePri)&quot; createconfig /cf &quot;$(_MsixWork)\priconfig.xml&quot; /dq de-DE /pv 10.0.0 /o" />
+    <Exec Command="&quot;$(_MakePri)&quot; new /pr &quot;$(_MsixWork)\pri&quot; /cf &quot;$(_MsixWork)\priconfig.xml&quot; /mn &quot;$(_MsixLayout)\AppxManifest.xml&quot; /of &quot;$(_MsixLayout)\resources.pri&quot; /o" />
+
+    <MakeDir Directories="$(MsixOutputDir)" />
+    <Exec Command="&quot;$(_MakeAppx)&quot; pack /d &quot;$(_MsixLayout)&quot; /p &quot;$(_MsixFile)&quot; /o" />
+    <Message Importance="high" Text="MSIX erstellt: $(_MsixFile)" />
+  </Target>
+
+</Project>

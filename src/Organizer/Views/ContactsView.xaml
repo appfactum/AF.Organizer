@@ -1,0 +1,64 @@
+<UserControl x:Class="Organizer.Views.ContactsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:Organizer.Controls"
+             xmlns:d="clr-namespace:Organizer.Data">
+    <c:Spread x:Name="Book" LeftHeader="Adressen" ShowPaging="True">
+        <c:Spread.LeftContent>
+            <DockPanel>
+                <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <TextBox x:Name="SearchBox" Style="{StaticResource PaperTextBox}" Padding="24,3,4,3"
+                             TextChanged="SearchBox_TextChanged" ToolTip="{c:Tip Title=Schnellsuche, Text='Filtert die Adressen während der Eingabe nach Name, Firma, Ort, Straße, Telefon, E-Mail, Kategorie und Notizen.', Tip='Zusammen mit dem Buchstabenregister nutzbar. Stern-Register zeigt wieder alle Adressen.'}"/>
+                    <TextBlock Text="&#xE721;" FontFamily="{StaticResource IconFont}" IsHitTestVisible="False"
+                               Margin="7,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource InkSoftBrush}"/>
+                </Grid>
+                <TextBlock x:Name="CountText" DockPanel.Dock="Bottom" Margin="0,6,0,0"
+                           Foreground="{StaticResource InkSoftBrush}" FontStyle="Italic"/>
+                <ListBox x:Name="ContactList" Style="{StaticResource PlainList}"
+                         SelectionChanged="ContactList_SelectionChanged"
+                         MouseDoubleClick="ContactList_MouseDoubleClick">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate DataType="{x:Type d:Contact}">
+                            <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource RuleBrush}"
+                                    BorderThickness="1" CornerRadius="3" Padding="9,5" Margin="0,2">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" FontSize="13.5"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding CompanyLine}" Foreground="{StaticResource InkSoftBrush}"
+                                                   FontSize="11.5" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding CityLine}" Foreground="{StaticResource InkSoftBrush}"
+                                                   FontSize="11.5" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                        <TextBlock Text="{Binding PrimaryPhone}" HorizontalAlignment="Right"/>
+                                        <TextBlock Text="{Binding Email}" HorizontalAlignment="Right" FontSize="11.5"
+                                                   Foreground="{StaticResource InkSoftBrush}"/>
+                                    </StackPanel>
+                                    <c:LinkPoint Grid.Column="2" Target="{Binding Link}" Margin="8,0,0,0"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </c:Spread.LeftContent>
+        <c:Spread.RightContent>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,10,0">
+                    <StackPanel x:Name="DetailPanel"/>
+                </ScrollViewer>
+                <UniformGrid x:Name="LetterPanel" Grid.Column="1" Columns="1" Margin="0,-6,-22,10"/>
+            </Grid>
+        </c:Spread.RightContent>
+    </c:Spread>
+</UserControl>

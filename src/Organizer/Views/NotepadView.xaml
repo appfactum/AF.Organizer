@@ -1,0 +1,52 @@
+<UserControl x:Class="Organizer.Views.NotepadView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:Organizer.Controls"
+             xmlns:d="clr-namespace:Organizer.Data">
+    <c:Spread x:Name="Book" LeftHeader="Inhaltsverzeichnis">
+        <c:Spread.LeftContent>
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+                    <Button Content="＋ Neue Seite" Style="{StaticResource PaperButton}" Click="NewPage_Click"
+                            ToolTip="{c:Tip Title='Neue Seite', Keys=Strg+N, Text='Fügt am Ende des Notizbuchs eine neue Seite ein.'}"/>
+                    <Button Content="▲" Style="{StaticResource PaperButton}" Click="MoveUp_Click" ToolTip="{c:Tip Title='Seite nach vorn', Text='Verschiebt die gewählte Seite im Inhaltsverzeichnis eine Position nach oben.'}"/>
+                    <Button Content="▼" Style="{StaticResource PaperButton}" Click="MoveDown_Click" ToolTip="{c:Tip Title='Seite nach hinten', Text='Verschiebt die gewählte Seite im Inhaltsverzeichnis eine Position nach unten.'}"/>
+                </StackPanel>
+                <ListBox x:Name="PageList" Style="{StaticResource PlainList}" SelectionChanged="PageList_SelectionChanged">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate DataType="{x:Type d:NotePage}">
+                            <DockPanel Margin="0,3">
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding PageNumber}" Margin="8,0,2,0"
+                                           Foreground="{StaticResource InkSoftBrush}" FontFamily="{StaticResource HeadFont}"/>
+                                <c:LinkPoint DockPanel.Dock="Right" Target="{Binding Link}"/>
+                                <TextBlock Text="{Binding DisplayTitle}" FontSize="13.5" TextTrimming="CharacterEllipsis"/>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </c:Spread.LeftContent>
+        <c:Spread.RightContent>
+            <DockPanel x:Name="EditorPanel">
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                    <c:LinkPoint x:Name="PageLink" DockPanel.Dock="Right" Margin="8,0,0,0">
+                        <c:LinkPoint.LayoutTransform>
+                            <ScaleTransform ScaleX="1.25" ScaleY="1.25"/>
+                        </c:LinkPoint.LayoutTransform>
+                    </c:LinkPoint>
+                <TextBox x:Name="TitleBox" Padding="0,2"
+                         FontFamily="{StaticResource HeadFont}" FontSize="19" FontStyle="Italic"
+                         Background="Transparent" BorderThickness="0,0,0,1" BorderBrush="{StaticResource RuleBrush}"
+                         Foreground="{StaticResource InkBrush}" TextChanged="Editor_TextChanged"/>
+                </DockPanel>
+                <TextBlock x:Name="ModifiedText" DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="0,6,30,0"
+                           FontSize="11" Foreground="{StaticResource InkSoftBrush}"/>
+                <TextBox x:Name="ContentBox" AcceptsReturn="True" AcceptsTab="True" TextWrapping="Wrap"
+                         VerticalScrollBarVisibility="Auto" BorderThickness="0" Padding="2,1,2,0"
+                         Background="{StaticResource LinedPaperBrush}" Foreground="{StaticResource InkBrush}"
+                         FontSize="14" TextBlock.LineHeight="24" TextBlock.LineStackingStrategy="BlockLineHeight"
+                         TextChanged="Editor_TextChanged" SpellCheck.IsEnabled="True"/>
+            </DockPanel>
+        </c:Spread.RightContent>
+    </c:Spread>
+</UserControl>

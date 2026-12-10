@@ -1,0 +1,69 @@
+<Window x:Class="Organizer.Dialogs.PlannerDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:s="clr-namespace:Organizer.Services"
+        xmlns:c="clr-namespace:Organizer.Controls"
+        Title="Zeitraum" Width="480" Style="{StaticResource DialogWindow}" WindowStartupLocation="CenterOwner">
+    <Window.Resources>
+        <Style TargetType="TextBlock" BasedOn="{StaticResource FieldLabel}"/>
+        <Style TargetType="TextBox" BasedOn="{StaticResource FieldTextBox}"/>
+        <Style TargetType="ComboBox"><Setter Property="Margin" Value="0,4"/></Style>
+        <Style TargetType="DatePicker"><Setter Property="Margin" Value="0,4"/></Style>
+    </Window.Resources>
+    <DockPanel Margin="18,14,18,16">
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+            <Button Content="OK" IsDefault="True" Style="{StaticResource DialogButton}" Click="Ok_Click"/>
+            <Button Content="Abbrechen" IsCancel="True" Style="{StaticResource DialogButton}" Margin="8,0,0,0"/>
+        </StackPanel>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="100"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <TextBlock Text="Bezeichnung"/>
+            <TextBox x:Name="TitleBox" Grid.Column="1"/>
+
+            <TextBlock Grid.Row="1" Text="Von"/>
+            <DatePicker x:Name="StartDate" Grid.Row="1" Grid.Column="1" Width="160" HorizontalAlignment="Left"/>
+
+            <TextBlock Grid.Row="2" Text="Bis"/>
+            <DatePicker x:Name="EndDate" Grid.Row="2" Grid.Column="1" Width="160" HorizontalAlignment="Left"/>
+
+            <TextBlock Grid.Row="3" Text="Kennzeichnung"/>
+            <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal">
+                <ComboBox x:Name="KindBox" Width="200" SelectionChanged="KindBox_SelectionChanged"
+                          ToolTip="{c:Tip Title=Kennzeichnung, Text='Bestimmt Farbe und Bedeutung des Balkens im Planer.', Tip='Mit „Eigene“ wählen Sie die Farbe frei.'}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate DataType="{x:Type s:PlannerKey}">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="18" Height="12" Background="{Binding Brush}" BorderBrush="#55000000"
+                                        BorderThickness="1" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <Button x:Name="ColorButton" Margin="8,4,0,4" Padding="6,2" Click="ColorButton_Click" Visibility="Collapsed"
+                        ToolTip="{c:Tip Title='Farbe wählen', Text='Wählt die Farbe des Balkens für diesen Zeitraum.', Tip='Zuletzt verwendete eigene Farben werden zur schnellen Auswahl angeboten.'}">
+                    <StackPanel Orientation="Horizontal">
+                        <Border x:Name="ColorSwatch" Width="22" Height="14" CornerRadius="2" BorderBrush="#55000000"
+                                BorderThickness="1" VerticalAlignment="Center"/>
+                        <TextBlock Text="Farbe…" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+
+            <TextBlock Grid.Row="4" Text="Notizen" VerticalAlignment="Top" Margin="0,8,10,4"/>
+            <TextBox x:Name="NotesBox" Grid.Row="4" Grid.Column="1" Height="80" AcceptsReturn="True"
+                     TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top"/>
+        </Grid>
+    </DockPanel>
+</Window>

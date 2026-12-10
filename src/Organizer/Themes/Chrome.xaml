@@ -1,0 +1,308 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="clr-namespace:Organizer.Controls">
+
+    <!-- ==================================================================== Eigener Fensterrahmen
+         Titelleiste, Rahmen und Systemschaltflächen werden selbst gezeichnet (WindowChrome).
+         Die Farben unten sind die HELLE Palette; Services/WindowTheme.cs ersetzt sie zur Laufzeit
+         je nach Hell-/Dunkelmodus von Windows (DynamicResource) und schaltet live um. -->
+
+    <SolidColorBrush x:Key="ChromeBackgroundBrush" Color="#EDE6D6"/>
+    <SolidColorBrush x:Key="ChromeForegroundBrush" Color="#2C2A26"/>
+    <SolidColorBrush x:Key="ChromeInactiveForegroundBrush" Color="#9A9282"/>
+    <SolidColorBrush x:Key="ChromeBorderBrush" Color="#B8AD95"/>
+    <SolidColorBrush x:Key="ChromeHoverBrush" Color="#1A000000"/>
+    <SolidColorBrush x:Key="ChromePressedBrush" Color="#30000000"/>
+    <SolidColorBrush x:Key="ChromeAccentBrush" Color="#3E76B0"/>
+    <SolidColorBrush x:Key="ChromeCloseHoverBrush" Color="#C42B1C"/>
+    <SolidColorBrush x:Key="ChromeClosePressedBrush" Color="#A4261A"/>
+    <!-- Aufklappmenüs bleiben in beiden Modi im hellen Papier-Look des Organizers -->
+    <SolidColorBrush x:Key="ChromePopupBrush" Color="#FBF8F0"/>
+    <SolidColorBrush x:Key="ChromePopupBorderBrush" Color="#C9BFA8"/>
+    <SolidColorBrush x:Key="ChromePopupForegroundBrush" Color="#2C2A26"/>
+
+    <!-- Systemschaltflächen (Minimieren, Maximieren/Wiederherstellen, Schließen) -->
+    <Style x:Key="CaptionButton" TargetType="Button">
+        <Setter Property="Width" Value="46"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="Foreground" Value="{DynamicResource ChromeForegroundBrush}"/>
+        <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+        <Setter Property="FontSize" Value="10"/>
+        <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd" Background="Transparent">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                          RenderOptions.ClearTypeHint="Auto"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ChromeHoverBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ChromePressedBrush}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="CaptionCloseButton" TargetType="Button" BasedOn="{StaticResource CaptionButton}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd" Background="Transparent">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ChromeCloseHoverBrush}"/>
+                            <Setter Property="Foreground" Value="White"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ChromeClosePressedBrush}"/>
+                            <Setter Property="Foreground" Value="White"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Schaltfläche für eigene Inhalte in der Titelleiste (z. B. Info-Symbol) -->
+    <Style x:Key="TitleBarButton" TargetType="Button">
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Foreground" Value="{DynamicResource ChromeForegroundBrush}"/>
+        <Setter Property="Padding" Value="10,0"/>
+        <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd" Background="Transparent" CornerRadius="4" Margin="0,4" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ChromeHoverBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ChromePressedBrush}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Hauptmenü in der Titelleiste: oberste Ebene flach in Rahmenfarbe,
+         Aufklappmenüs im hellen Papier-Look -->
+    <Style x:Key="TitleBarMenuItem" TargetType="MenuItem">
+        <Setter Property="Foreground" Value="{DynamicResource ChromeForegroundBrush}"/>
+        <Setter Property="Padding" Value="9,0"/>
+        <Setter Property="Margin" Value="0,4"/>
+        <Setter Property="VerticalAlignment" Value="Stretch"/>
+        <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="MenuItem">
+                    <Grid SnapsToDevicePixels="True">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center"
+                                              TextElement.Foreground="{TemplateBinding Foreground}"/>
+                        </Border>
+                        <Popup x:Name="PART_Popup" Placement="Bottom" VerticalOffset="2" HorizontalOffset="-2"
+                               IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}"
+                               AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
+                            <Border Margin="0,0,8,8" Background="{DynamicResource ChromePopupBrush}"
+                                    BorderBrush="{DynamicResource ChromePopupBorderBrush}" BorderThickness="1"
+                                    CornerRadius="4" Padding="2,3"
+                                    TextElement.Foreground="{DynamicResource ChromePopupForegroundBrush}">
+                                <Border.Effect>
+                                    <DropShadowEffect BlurRadius="10" ShadowDepth="3" Opacity="0.28"/>
+                                </Border.Effect>
+                                <ScrollViewer CanContentScroll="True" VerticalScrollBarVisibility="Auto"
+                                              HorizontalScrollBarVisibility="Disabled">
+                                    <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle"
+                                                    KeyboardNavigation.TabNavigation="Cycle"
+                                                    Grid.IsSharedSizeScope="True"/>
+                                </ScrollViewer>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ChromeHoverBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsSubmenuOpen" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ChromePressedBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="TitleBarMenu" TargetType="Menu">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="VerticalAlignment" Value="Stretch"/>
+        <Setter Property="Margin" Value="2,0,0,0"/>
+        <Setter Property="FontSize" Value="12.5"/>
+        <Setter Property="ItemContainerStyle" Value="{StaticResource TitleBarMenuItem}"/>
+        <Setter Property="ItemsPanel">
+            <Setter.Value>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal"/>
+                </ItemsPanelTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Resources>
+            <!-- alle Einträge in den Aufklappmenüs: dunkle Schrift auf Papier, auch im Dunkelmodus -->
+            <Style TargetType="MenuItem">
+                <Setter Property="Foreground" Value="{DynamicResource ChromePopupForegroundBrush}"/>
+            </Style>
+        </Style.Resources>
+    </Style>
+
+    <!-- Fenster mit eigenem Rahmen – für Hauptfenster und (über DialogWindow) alle Dialoge -->
+    <Style x:Key="ChromeWindow" TargetType="Window">
+        <Setter Property="WindowChrome.WindowChrome">
+            <Setter.Value>
+                <!-- GlassFrameThickness 0,0,0,1 erhält Schatten, Andocken und abgerundete Ecken (Windows 11) -->
+                <WindowChrome CaptionHeight="32" ResizeBorderThickness="6" CornerRadius="0"
+                              GlassFrameThickness="0,0,0,1" UseAeroCaptionButtons="False"/>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Window">
+                    <!-- PART_Root: bekommt beim Maximieren in WindowTheme.cs einen Rand,
+                         weil Windows maximierte Fenster um die Rahmenbreite über den Bildschirm hinaus legt -->
+                    <Border x:Name="PART_Root" BorderBrush="{DynamicResource ChromeBorderBrush}" BorderThickness="1"
+                            Background="{TemplateBinding Background}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="31"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Titelleiste -->
+                            <Grid x:Name="TitleBar" Background="{DynamicResource ChromeBackgroundBrush}"
+                                  TextElement.Foreground="{DynamicResource ChromeForegroundBrush}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Programmsymbol: Klick öffnet das Systemmenü -->
+                                <Button x:Name="IconButton" Grid.Column="0" Style="{StaticResource CaptionButton}" Width="36"
+                                        Command="{x:Static SystemCommands.ShowSystemMenuCommand}"
+                                        ToolTip="Fenstermenü">
+                                    <Image x:Name="IconImage" Source="{TemplateBinding Icon}" Width="16" Height="16"
+                                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                                </Button>
+
+                                <ContentPresenter Grid.Column="1" Content="{Binding (c:WindowChromeEx.TitleBarContent), RelativeSource={RelativeSource TemplatedParent}}"
+                                                  VerticalAlignment="Stretch" WindowChrome.IsHitTestVisibleInChrome="True"/>
+
+                                <TextBlock x:Name="TitleText" Grid.Column="2" Text="{TemplateBinding Title}"
+                                           VerticalAlignment="Center" HorizontalAlignment="Center" Margin="12,0"
+                                           FontFamily="Segoe UI" FontSize="12" TextTrimming="CharacterEllipsis"
+                                           IsHitTestVisible="False"/>
+
+                                <ContentPresenter Grid.Column="3" Content="{Binding (c:WindowChromeEx.TitleBarRightContent), RelativeSource={RelativeSource TemplatedParent}}"
+                                                  VerticalAlignment="Stretch" Margin="0,0,4,0"
+                                                  WindowChrome.IsHitTestVisibleInChrome="True"/>
+
+                                <StackPanel Grid.Column="4" Orientation="Horizontal">
+                                    <Button x:Name="MinButton" Style="{StaticResource CaptionButton}" Content="&#xE921;"
+                                            Command="{x:Static SystemCommands.MinimizeWindowCommand}" ToolTip="Minimieren"/>
+                                    <Button x:Name="MaxButton" Style="{StaticResource CaptionButton}" Content="&#xE922;"
+                                            Command="{x:Static SystemCommands.MaximizeWindowCommand}" ToolTip="Maximieren"/>
+                                    <Button x:Name="RestoreButton" Style="{StaticResource CaptionButton}" Content="&#xE923;"
+                                            Command="{x:Static SystemCommands.RestoreWindowCommand}" ToolTip="Verkleinern"
+                                            Visibility="Collapsed"/>
+                                    <Button x:Name="CloseButton" Style="{StaticResource CaptionCloseButton}" Content="&#xE8BB;"
+                                            Command="{x:Static SystemCommands.CloseWindowCommand}" ToolTip="Schließen"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Fensterinhalt -->
+                            <AdornerDecorator Grid.Row="1">
+                                <ContentPresenter/>
+                            </AdornerDecorator>
+                            <ResizeGrip x:Name="Grip" Grid.Row="1" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                        IsTabStop="False" IsHitTestVisible="False" Visibility="Collapsed"/>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Icon" Value="{x:Null}">
+                            <Setter TargetName="IconButton" Property="Width" Value="8"/>
+                            <Setter TargetName="IconButton" Property="IsHitTestVisible" Value="False"/>
+                        </Trigger>
+                        <Trigger Property="IsActive" Value="False">
+                            <Setter TargetName="TitleText" Property="Foreground" Value="{DynamicResource ChromeInactiveForegroundBrush}"/>
+                            <Setter TargetName="IconImage" Property="Opacity" Value="0.6"/>
+                            <Setter TargetName="MinButton" Property="Foreground" Value="{DynamicResource ChromeInactiveForegroundBrush}"/>
+                            <Setter TargetName="MaxButton" Property="Foreground" Value="{DynamicResource ChromeInactiveForegroundBrush}"/>
+                            <Setter TargetName="RestoreButton" Property="Foreground" Value="{DynamicResource ChromeInactiveForegroundBrush}"/>
+                        </Trigger>
+                        <Trigger Property="WindowState" Value="Maximized">
+                            <Setter TargetName="PART_Root" Property="BorderThickness" Value="0"/>
+                            <Setter TargetName="MaxButton" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="RestoreButton" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="ResizeMode" Value="CanMinimize">
+                            <Setter TargetName="MaxButton" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="RestoreButton" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <Trigger Property="ResizeMode" Value="NoResize">
+                            <Setter TargetName="MinButton" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="MaxButton" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="RestoreButton" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <!-- Dialoge ohne Taskleisten-Eintrag: Minimieren ergibt keinen Sinn -->
+                        <Trigger Property="ShowInTaskbar" Value="False">
+                            <Setter TargetName="MinButton" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="ResizeMode" Value="CanResizeWithGrip"/>
+                                <Condition Property="WindowState" Value="Normal"/>
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="Grip" Property="Visibility" Value="Visible"/>
+                        </MultiTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <!-- Fenster fester Größe: kein Ziehrahmen zum Vergrößern -->
+            <Trigger Property="ResizeMode" Value="NoResize">
+                <Setter Property="WindowChrome.WindowChrome">
+                    <Setter.Value>
+                        <WindowChrome CaptionHeight="32" ResizeBorderThickness="0" CornerRadius="0"
+                                      GlassFrameThickness="0,0,0,1" UseAeroCaptionButtons="False"/>
+                    </Setter.Value>
+                </Setter>
+            </Trigger>
+            <Trigger Property="ResizeMode" Value="CanMinimize">
+                <Setter Property="WindowChrome.WindowChrome">
+                    <Setter.Value>
+                        <WindowChrome CaptionHeight="32" ResizeBorderThickness="0" CornerRadius="0"
+                                      GlassFrameThickness="0,0,0,1" UseAeroCaptionButtons="False"/>
+                    </Setter.Value>
+                </Setter>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+</ResourceDictionary>

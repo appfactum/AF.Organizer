@@ -1,0 +1,52 @@
+<Window x:Class="Organizer.Dialogs.AnniversaryDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:Organizer.Controls"
+        Title="Jahrestag" Width="480" Style="{StaticResource DialogWindow}" WindowStartupLocation="CenterOwner">
+    <Window.Resources>
+        <Style TargetType="TextBlock" BasedOn="{StaticResource FieldLabel}"/>
+        <Style TargetType="TextBox" BasedOn="{StaticResource FieldTextBox}"/>
+        <Style TargetType="ComboBox"><Setter Property="Margin" Value="0,4"/></Style>
+    </Window.Resources>
+    <DockPanel Margin="18,14,18,16">
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+            <Button Content="OK" IsDefault="True" Style="{StaticResource DialogButton}" Click="Ok_Click"/>
+            <Button Content="Abbrechen" IsCancel="True" Style="{StaticResource DialogButton}" Margin="8,0,0,0"/>
+        </StackPanel>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="100"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <TextBlock Text="Anlass"/>
+            <TextBox x:Name="TitleBox" Grid.Column="1"/>
+
+            <TextBlock Grid.Row="1" Text="Datum"/>
+            <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal">
+                <ComboBox x:Name="DayBox" Width="60"/>
+                <ComboBox x:Name="MonthBox" Width="130" Margin="8,4,0,4"/>
+            </StackPanel>
+
+            <TextBlock Grid.Row="2" Text="Seit (Jahr)"/>
+            <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal">
+                <TextBox x:Name="YearBox" Width="70" ToolTip="{c:Tip Title='Seit (Jahr)', Text='Optional: das Jahr des ersten Ereignisses, z. B. das Hochzeitsjahr.', Tip='Dann zeigen Kalender und Jahrestage die Anzahl der Jahre an.'}"/>
+                <TextBlock Text="optional" FontStyle="Italic" Margin="8,4,0,4"/>
+            </StackPanel>
+
+            <TextBlock Grid.Row="3" Text="Kategorie"/>
+            <ComboBox x:Name="CategoryBox" Grid.Row="3" Grid.Column="1" IsEditable="True" Width="200" HorizontalAlignment="Left"/>
+
+            <TextBlock Grid.Row="4" Text="Notizen" VerticalAlignment="Top" Margin="0,8,10,4"/>
+            <TextBox x:Name="NotesBox" Grid.Row="4" Grid.Column="1" Height="70" AcceptsReturn="True"
+                     TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top"/>
+        </Grid>
+    </DockPanel>
+</Window>
