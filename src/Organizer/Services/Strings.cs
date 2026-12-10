@@ -640,6 +640,18 @@ public static class Strings
         ["1. Weihnachtstag"] = "Christmas Day",
         ["2. Weihnachtstag"] = "Boxing Day",
         ["Silvester"] = "New Year's Eve",
+        // Schaltflächen der Werkzeugleisten
+        ["＋ Neuer Termin"] = "＋ New appointment",
+        ["＋ Neue Aufgabe"] = "＋ New task",
+        ["＋ Neue Adresse"] = "＋ New address",
+        ["＋ Neuer Zeitraum"] = "＋ New period",
+        ["＋ Neuer Jahrestag"] = "＋ New anniversary",
+        ["Vorjahr"] = "Previous year",
+        ["Zeigt den Planer des vorherigen Jahres."] = "Shows the planner for the previous year.",
+        ["Folgejahr"] = "Next year",
+        ["Zeigt den Planer des nächsten Jahres."] = "Shows the planner for the next year.",
+        ["vCard-Export…"] = "vCard export…",
+        ["Bearbeiten…"] = "Edit…",
         // ohne Wörter, aber mit deutscher Zeichensetzung (Ordinalpunkt, Anführungszeichen)
         [" ({0}.)"] = " ({0})",
         ["{0:00}."] = "{0:00}",

@@ -28,7 +28,7 @@ public partial class AnniversaryView : UserControl, ISection
         _toolbar = new StackPanel { Orientation = Orientation.Horizontal };
         var add = new Button
         {
-            Content = "＋ Neuer Jahrestag", Style = (Style)FindResource("ToolTextButton"),
+            Content = T("＋ Neuer Jahrestag"), Style = (Style)FindResource("ToolTextButton"),
             ToolTip = new SuperTip(T("Neuer Jahrestag"), T("Legt einen jährlich wiederkehrenden Tag an, z. B. Hochzeitstag oder Firmenjubiläum."), T("Mit Angabe des Jahres wird die Anzahl der Jahre automatisch mitgezählt."), "Strg+N")
         };
         add.Click += (_, _) => NewItem();

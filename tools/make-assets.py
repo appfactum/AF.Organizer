@@ -11,7 +11,7 @@ Erzeugt das Grafik-Set des Organizers aus SVG-Mastern:
     msix/       Kachel-/Taskleistenbilder für das MSIX-Paket (scale-*, targetsize-*)
     store/      Bilder für den Store-Eintrag (Logo 1:1, Poster 2:3, Hero 16:9)
   src/Organizer/Assets/
-    Organizer.ico, about-side.png (600x1500 für den Info-Dialog), logo-256.png
+    Organizer.ico, about-side.png / about-side-en.png (600x1500 für den Info-Dialog, deutsch/englisch), logo-256.png
 
 Benötigt: pip install cairosvg pillow
 Aufruf:   python tools/make-assets.py
@@ -127,8 +127,8 @@ def icon_svg(simple=False):
     return svg(256, 256, binder(simple))
 
 
-def side_svg(w=400, h=1000):
-    """Hochformat-Grafik für Info-Dialog und Setup-Assistent."""
+def side_svg(w=400, h=1000, lang="de"):
+    """Hochformat-Grafik für Info-Dialog und Setup-Assistent (lang: "de" oder "en")."""
     cx = w / 2
     # Bei gedrungeneren Formaten (z. B. Store-Poster 2:3) alles etwas kleiner setzen
     scale = min(w / 400 * 1.12, h * 0.42 / 256)
@@ -152,7 +152,8 @@ def side_svg(w=400, h=1000):
                 f'font-style="italic" font-size="{fs:.1f}" fill="{CREAM}">Organizer</text>')
     body.append(f'<line x1="{cx - w * 0.2:.1f}" y1="{title_y + fs * 0.42:.1f}" x2="{cx + w * 0.2:.1f}" '
                 f'y2="{title_y + fs * 0.42:.1f}" stroke="{GOLD}" stroke-width="{w * 0.006:.2f}" stroke-linecap="round"/>')
-    tag = ["Termine · Aufgaben", "Adressen · Planer", "Notizbuch · Jahrestage"]
+    tag = (["Calendar · To Do", "Addresses · Planner", "Notepad · Anniversaries"] if lang == "en"
+           else ["Termine · Aufgaben", "Adressen · Planer", "Notizbuch · Jahrestage"])
     ts = min(w * 0.055, h * 0.033)
     for i, t in enumerate(tag):
         body.append(f'<text x="{cx}" y="{title_y + fs * 0.42 + ts * (2.0 + i * 1.45):.1f}" text-anchor="middle" '
@@ -330,6 +331,7 @@ def main():
         "icon.svg": icon_svg(),
         "icon-small.svg": icon_svg(simple=True),
         "side.svg": side_svg(),
+        "side-en.svg": side_svg(lang="en"),
         "banner.svg": banner_svg(),
         "hero.svg": hero_svg(),
     }
@@ -376,6 +378,8 @@ def main():
     icons[256].save(os.path.join(APP_ASSETS, "Organizer.ico"), format="ICO", sizes=[(s, s) for s in ico_sizes],
                     append_images=[icons[s] for s in ico_sizes if s != 256])
     save_png(side3, APP_ASSETS, "about-side.png")
+    # englische Fassung für das Info-Fenster (Oberflächensprache Englisch)
+    save_png(render(masters["side-en.svg"], 600, 1500), APP_ASSETS, "about-side-en.png")
     save_png(icons[256], APP_ASSETS, "logo-256.png")
     make_msix_images(masters)
     make_store_listing(masters)

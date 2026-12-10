@@ -40,7 +40,7 @@ public partial class ContactsView : UserControl, ISection
         var panel = new StackPanel { Orientation = Orientation.Horizontal };
         var add = new Button
         {
-            Content = "＋ Neue Adresse", Style = (Style)FindResource("ToolTextButton"),
+            Content = T("＋ Neue Adresse"), Style = (Style)FindResource("ToolTextButton"),
             ToolTip = new SuperTip(T("Neue Adresse"), T("Legt eine neue Adresskarte an."), T("Doppelklick auf eine freie Stelle der Adressliste legt ebenfalls eine Karte an."), "Strg+N")
         };
         add.Click += (_, _) => NewItem();
@@ -48,7 +48,7 @@ public partial class ContactsView : UserControl, ISection
 
         var export = new Button
         {
-            Content = "vCard-Export…", Style = (Style)FindResource("ToolTextButton"),
+            Content = T("vCard-Export…"), Style = (Style)FindResource("ToolTextButton"),
             ToolTip = new SuperTip(T("vCard-Export"), T("Speichert die angezeigten Adressen als vCard-Datei (.vcf) für Outlook, Thunderbird oder das Smartphone."), T("Mit Buchstabenregister oder Schnellsuche vorher filtern, um nur einen Teil zu exportieren."))
         };
         export.Click += (_, _) => ExportVCard();
@@ -301,7 +301,7 @@ public partial class ContactsView : UserControl, ISection
             card.Children.Add(new TextBlock { Text = c.Notes.Trim(), TextWrapping = TextWrapping.Wrap, Foreground = Palette.Ink });
         }
 
-        var edit = new Button { Content = "Bearbeiten…", Style = (Style)FindResource("PaperButton"),
+        var edit = new Button { Content = T("Bearbeiten…"), Style = (Style)FindResource("PaperButton"),
             ToolTip = new SuperTip(T("Adresse bearbeiten"), T("Öffnet die Adresskarte zum Bearbeiten."), null, "F2"), Margin = new Thickness(0, 16, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
         edit.Click += (_, _) => EditSelected();
         card.Children.Add(edit);

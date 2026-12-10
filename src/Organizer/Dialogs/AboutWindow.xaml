@@ -51,7 +51,8 @@
             <!-- Linkes Drittel: Grafik (wie im Setup) -->
             <Border CornerRadius="11,0,0,11" RenderOptions.BitmapScalingMode="HighQuality">
                 <Border.Background>
-                    <ImageBrush ImageSource="/Assets/about-side.png" Stretch="UniformToFill" AlignmentY="Top"/>
+                    <!-- Bild je nach Oberflächensprache (about-side.png / about-side-en.png), gesetzt im Code -->
+                    <ImageBrush x:Name="SideImage" ImageSource="/Assets/about-side.png" Stretch="UniformToFill" AlignmentY="Top"/>
                 </Border.Background>
             </Border>
 

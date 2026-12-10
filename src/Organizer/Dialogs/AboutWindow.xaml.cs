@@ -5,6 +5,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Media.Imaging;
 using Organizer.Services;
 using static Organizer.Services.Loc;
 
@@ -24,6 +25,10 @@ public partial class AboutWindow : Window
     public AboutWindow()
     {
         InitializeComponent();
+
+        // Seitengrafik mit eingebrannten Bereichsnamen: englische Fassung bei englischer Oberfläche
+        if (IsEnglish)
+            SideImage.ImageSource = new BitmapImage(new Uri("pack://application:,,,/Assets/about-side-en.png"));
 
         var version = Assembly.GetExecutingAssembly().GetName().Version;
         VersionText.Text = $"Version {version?.ToString(3) ?? "1.1.0"}  ·  {(Environment.Is64BitProcess ? "64 Bit" : "32 Bit")}";

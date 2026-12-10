@@ -50,7 +50,7 @@ public partial class TodoView : UserControl, ISection
         };
         panel.Children.Add(combo);
 
-        var add = new Button { Content = "＋ Neue Aufgabe", Style = (Style)FindResource("ToolTextButton"), Margin = new Thickness(18, 0, 0, 0),
+        var add = new Button { Content = T("＋ Neue Aufgabe"), Style = (Style)FindResource("ToolTextButton"), Margin = new Thickness(18, 0, 0, 0),
             ToolTip = new SuperTip(T("Neue Aufgabe"), T("Legt eine neue Aufgabe an, standardmäßig heute fällig mit mittlerer Priorität."), T("Doppelklick auf eine freie Stelle der linken Seite legt ebenfalls eine Aufgabe an."), "Strg+N") };
         add.Click += (_, _) => NewItem();
         panel.Children.Add(add);

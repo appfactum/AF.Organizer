@@ -50,14 +50,14 @@ public partial class PlannerView : UserControl, ISection
     StackPanel BuildToolbar()
     {
         var panel = new StackPanel { Orientation = Orientation.Horizontal };
-        var prev = new Button { Content = "◀", Style = (Style)FindResource("ToolTextButton"), ToolTip = new SuperTip("Vorjahr", "Zeigt den Planer des vorherigen Jahres.", null, "Bild↑") };
+        var prev = new Button { Content = "◀", Style = (Style)FindResource("ToolTextButton"), ToolTip = new SuperTip(T("Vorjahr"), T("Zeigt den Planer des vorherigen Jahres."), null, "Bild↑") };
         prev.Click += (_, _) => Book.FlipBackward();
-        var thisYear = new Button { Content = "Dieses Jahr", Style = (Style)FindResource("ToolTextButton"),
+        var thisYear = new Button { Content = T("Dieses Jahr"), Style = (Style)FindResource("ToolTextButton"),
             ToolTip = new SuperTip(T("Dieses Jahr"), T("Springt zurück zum aktuellen Jahr."), null, "Strg+T") };
         thisYear.Click += (_, _) => GoToday();
-        var next = new Button { Content = "▶", Style = (Style)FindResource("ToolTextButton"), ToolTip = new SuperTip("Folgejahr", "Zeigt den Planer des nächsten Jahres.", null, "Bild↓") };
+        var next = new Button { Content = "▶", Style = (Style)FindResource("ToolTextButton"), ToolTip = new SuperTip(T("Folgejahr"), T("Zeigt den Planer des nächsten Jahres."), null, "Bild↓") };
         next.Click += (_, _) => Book.FlipForward();
-        var add = new Button { Content = "＋ Neuer Zeitraum", Style = (Style)FindResource("ToolTextButton"), Margin = new Thickness(18, 0, 0, 0),
+        var add = new Button { Content = T("＋ Neuer Zeitraum"), Style = (Style)FindResource("ToolTextButton"), Margin = new Thickness(18, 0, 0, 0),
             ToolTip = new SuperTip(T("Neuer Zeitraum"), T("Legt einen Zeitraum (Urlaub, Reise, Konferenz …) für die markierten Tage an."), T("Schneller: mit gedrückter Maustaste über die Tage ziehen – beim Loslassen öffnet sich der Dialog."), "Strg+N") };
         add.Click += (_, _) => NewItem();
         panel.Children.Add(prev);

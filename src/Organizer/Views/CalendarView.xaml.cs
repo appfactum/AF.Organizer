@@ -126,7 +126,7 @@ public partial class CalendarView : UserControl, ISection
         panel.Children.Add(ModeButton(T("Woche"), CalendarMode.Week));
         panel.Children.Add(ModeButton(T("Monat"), CalendarMode.Month));
 
-        var today = new Button { Content = "Heute", Style = (Style)FindResource("ToolTextButton"), Margin = new Thickness(18, 0, 6, 0),
+        var today = new Button { Content = T("Heute"), Style = (Style)FindResource("ToolTextButton"), Margin = new Thickness(18, 0, 6, 0),
             ToolTip = new SuperTip(T("Heute"), T("Schlägt den heutigen Tag in der gewählten Ansicht auf."), null, "Strg+T") };
         today.Click += (_, _) => GoToday();
         panel.Children.Add(today);
@@ -149,7 +149,7 @@ public partial class CalendarView : UserControl, ISection
 
         var newButton = new Button
         {
-            Content = "＋ Neuer Termin", Style = (Style)FindResource("ToolTextButton"), Margin = new Thickness(18, 0, 0, 0),
+            Content = T("＋ Neuer Termin"), Style = (Style)FindResource("ToolTextButton"), Margin = new Thickness(18, 0, 0, 0),
             ToolTip = new SuperTip(T("Neuer Termin"), T("Legt einen neuen Termin am gewählten Tag um 9:00 Uhr an."), T("Doppelklick auf einen Tag oder eine Stunde legt den Termin direkt dort an."), "Strg+N")
         };
         newButton.Click += (_, _) => NewItem();

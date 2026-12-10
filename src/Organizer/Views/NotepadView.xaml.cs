@@ -28,7 +28,7 @@ public partial class NotepadView : UserControl, ISection
         _toolbar = new StackPanel { Orientation = Orientation.Horizontal };
         var add = new Button
         {
-            Content = "＋ Neue Seite", Style = (Style)FindResource("ToolTextButton"),
+            Content = T("＋ Neue Seite"), Style = (Style)FindResource("ToolTextButton"),
             ToolTip = new SuperTip(T("Neue Seite"), T("Fügt am Ende des Notizbuchs eine neue Seite ein."), T("Seiten werden beim Schreiben automatisch gespeichert."), "Strg+N")
         };
         add.Click += (_, _) => NewItem();
